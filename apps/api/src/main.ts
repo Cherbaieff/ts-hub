@@ -2,11 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
+import { swaggerConfig } from './swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableCors();
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -24,16 +26,10 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // Swagger setup
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Translation Hub')
-    .setDescription('Translation hub api to manage translations')
-    .setVersion('0.1')
-    .build();
-
-  const documnetFactory = () =>
+  const documentFactory = () =>
     SwaggerModule.createDocument(app, swaggerConfig);
 
-  SwaggerModule.setup('api/docs', app, documnetFactory);
+  SwaggerModule.setup('api/docs', app, documentFactory);
 
   await app.listen(port);
 }
