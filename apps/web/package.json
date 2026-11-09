@@ -1,0 +1,10 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"web: nothing to build yet\"",
+    "dev": "echo \"web: nothing to run yet\"",
+    "lint": "echo \"web: nothing to lint yet\""
+  }
+}
