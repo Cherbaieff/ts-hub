@@ -2,6 +2,9 @@
   "name": "nestjs-monorepo",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
@@ -9,7 +12,9 @@
     "dev:web": "turbo run dev --filter=web",
     "generate:api": "pnpm --filter api generate:openapi && pnpm --filter web generate:api",
     "lint": "turbo run lint",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "turbo run test:e2e"
   },
   "devDependencies": {
     "turbo": "^2.3.3"

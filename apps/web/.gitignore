@@ -15,6 +15,13 @@ dist-ssr
 # generated api client (orval)
 src/api/generated
 
+# playwright
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+/e2e-report
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
