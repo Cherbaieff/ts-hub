@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/field";
 
 type BaseFormSection = {
-  title: string;
+  title?: string;
   description?: string;
   children: React.ReactNode;
 };
@@ -18,7 +18,7 @@ export function BaseFormSection({
 }: BaseFormSection) {
   return (
     <FieldSet>
-      <FieldLegend>{title}</FieldLegend>
+      {title && <FieldLegend>{title}</FieldLegend>}
 
       {description && <FieldDescription>{description}</FieldDescription>}
 

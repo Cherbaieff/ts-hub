@@ -1,6 +1,6 @@
-import { BaseButton } from "@/components/BaseComponents/BaseButton";
 import { BaseTypography } from "@/components/BaseComponents/BaseTypography";
-import { Folder, Plus } from "lucide-react";
+import { ProjectForm } from "@/components/forms/ProjectForm";
+import { Folder } from "lucide-react";
 
 export function ProjectsListHeader() {
   return (
@@ -20,7 +20,7 @@ export function ProjectsListHeader() {
       </div>
 
       <div>
-        <BaseButton label="Create Project" size="lg" icon={<Plus />} />
+        <ProjectForm />
       </div>
     </div>
   );
