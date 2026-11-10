@@ -60,6 +60,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
+            onMouseDown={(event) => event.preventDefault()}
             render={
               <Button
                 variant="ghost"

@@ -37,9 +37,11 @@ export function BaseFormInput<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field, fieldState }) => {
+      render={({ field, fieldState, formState }) => {
+        const engaged = fieldState.isDirty || formState.isSubmitted;
+        const showError = !!fieldState.error && engaged;
         const isValid =
-          showSuccess && fieldState.isTouched && !fieldState.invalid;
+          showSuccess && engaged && fieldState.isTouched && !fieldState.invalid;
 
         return (
           <Field
@@ -47,7 +49,7 @@ export function BaseFormInput<T extends FieldValues>({
               "data-[valid=true]:text-green-600 dark:data-[valid=true]:text-green-500",
               className,
             )}
-            data-invalid={fieldState.invalid}
+            data-invalid={showError}
             data-valid={isValid}
           >
             {label && (
@@ -58,7 +60,7 @@ export function BaseFormInput<T extends FieldValues>({
               {...inputProps}
               {...field}
               id={inputProps?.id ?? name}
-              aria-invalid={fieldState.invalid}
+              aria-invalid={showError}
               value={field.value ?? ""}
               className={cn(
                 isValid &&
@@ -67,7 +69,7 @@ export function BaseFormInput<T extends FieldValues>({
               )}
             />
 
-            {fieldState.error ? (
+            {showError ? (
               <FieldError errors={[fieldState.error]} />
             ) : (
               description && <FieldDescription>{description}</FieldDescription>

@@ -19,6 +19,7 @@ type DialogProps = {
   showCloseButton?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  initialFocus?: React.ComponentProps<typeof DialogContent>["initialFocus"];
 };
 
 export function BaseDialog({
@@ -31,6 +32,7 @@ export function BaseDialog({
   showCloseButton = false,
   open,
   onOpenChange,
+  initialFocus,
 }: DialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -38,6 +40,7 @@ export function BaseDialog({
       <DialogContent
         className="sm:max-w-lg px-4 py-6"
         showCloseButton={showCloseButton}
+        initialFocus={initialFocus}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -45,7 +48,12 @@ export function BaseDialog({
         </DialogHeader>
         {children}
         <DialogFooter>
-          {cancelButton && <DialogClose render={cancelButton}></DialogClose>}
+          {cancelButton && (
+            <DialogClose
+              onMouseDown={(event) => event.preventDefault()}
+              render={cancelButton}
+            ></DialogClose>
+          )}
           {actionButton && actionButton}
         </DialogFooter>
       </DialogContent>
