@@ -1,15 +1,15 @@
-import { createBrowserRouter } from 'react-router-dom'
-import { RootLayout } from '@/routes/root-layout'
-import { HomePage } from '@/routes/home'
-import { ProjectsListPage } from '@/routes/projects/projects-list-page'
+import { createBrowserRouter } from "react-router-dom";
+import { App } from "@/routes/App";
+import { DashboardPage } from "./routes/dashboard";
+import { ProjectsListPage } from "./routes/projects/ProjectsListPage";
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <RootLayout />,
+    path: "/",
+    element: <App />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'projects', element: <ProjectsListPage /> },
+      { index: true, element: <DashboardPage /> },
+      { path: "/projects", element: <ProjectsListPage /> },
     ],
   },
-])
+]);
