@@ -1,0 +1,75 @@
+import {
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+} from "@/components/ui/sidebar";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronDown, ChevronRight, Folder } from "lucide-react";
+import { useState } from "react";
+import type { ProjectResponseDto } from "@/api/generated/models";
+import { NavLink } from "react-router-dom";
+
+type ProjectMenuProps = {
+  projects: ProjectResponseDto[];
+  isProjectsLoading: boolean;
+};
+
+export function ProjectsMenu({
+  projects,
+  isProjectsLoading,
+}: ProjectMenuProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <SidebarMenu>
+      <Collapsible
+        render={<SidebarMenuItem />}
+        className="group/collapsible"
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <SidebarMenuButton render={<NavLink to={`/projects`} />}>
+          Projects
+        </SidebarMenuButton>
+
+        <CollapsibleTrigger
+          render={
+            <SidebarMenuAction>
+              {open ? <ChevronDown /> : <ChevronRight />}
+            </SidebarMenuAction>
+          }
+        />
+
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {isProjectsLoading
+              ? Array.from({ length: 5 }).map((_, index) => (
+                  <SidebarMenuSubItem key={index}>
+                    <SidebarMenuSkeleton showIcon />
+                  </SidebarMenuSubItem>
+                ))
+              : projects.map((project) => (
+                  <SidebarMenuSubItem key={project.id}>
+                    <SidebarMenuSubButton
+                      render={<NavLink to={`projects/${project.slug}`} />}
+                    >
+                      <Folder className="lucide" size={12} />
+                      {project.name}
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </Collapsible>
+    </SidebarMenu>
+  );
+}
