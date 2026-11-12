@@ -2,23 +2,10 @@ import { cn } from "cn";
 import { TableBody, TableRow, TableCell } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ReactNode } from "react";
+import type { BaseTableRow } from "../types";
 
-export type BaseTableBodyCell = {
-  content?: ReactNode;
-  text?: string;
-  icon?: ReactNode;
-  align?: "left" | "center" | "right";
-  className?: string;
-};
-
-export type BaseTableBodyRow = {
-  id: string;
-  cells: BaseTableBodyCell[];
-  onClick?: () => void;
-};
-
-type BaseTableBodyProps = {
-  rows: BaseTableBodyRow[];
+export type BaseTableBodyProps = {
+  rows: BaseTableRow[];
   columnsCount: number;
   emptyMessage?: ReactNode;
   isLoading?: boolean;
@@ -69,7 +56,7 @@ export function BaseTableBody({
         <TableRow
           key={row.id}
           onClick={row.onClick}
-          className={cn(row.onClick && "cursor-pointer")}
+          className={cn(row.onClick && "cursor-pointer", row.className)}
         >
           {row.cells.map((cell, index) => (
             <TableCell

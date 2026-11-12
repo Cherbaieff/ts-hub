@@ -9,80 +9,120 @@ import { BaseFormTextarea } from "@/components/BaseComponents/BaseForm/BaseFormT
 import { BaseDialog } from "@/components/BaseComponents/BaseDialog";
 import { BaseButton } from "@/components/BaseComponents/BaseButton";
 import { Plus } from "lucide-react";
-import { useCreateProject } from "@/api/hooks/projects";
-import { useCallback, useState } from "react";
+import { useCreateProject, useUpdateProject } from "@/api/hooks/projects";
+import type { ProjectResponseDto } from "@/api/generated/models";
+import { useCallback, useEffect, useState } from "react";
 
-export function ProjectForm() {
+const emptyValues: ProjectFormValues = {
+  name: "",
+  slug: "",
+  description: "",
+};
+
+type ProjectFormProps = {
+  editData?: ProjectResponseDto;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export function ProjectForm({
+  editData,
+  open,
+  onOpenChange,
+}: ProjectFormProps = {}) {
+  const isEdit = Boolean(editData);
+
   const {
     control,
     handleSubmit,
     reset,
     formState: { isDirty, isValid, errors },
   } = useForm<ProjectFormValues>({
-    defaultValues: {
-      name: "",
-      slug: "",
-      description: "",
-    },
+    defaultValues: emptyValues,
     mode: "onTouched",
     resolver: zodResolver(schema),
   });
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isModalOpen = isControlled ? open : internalOpen;
+
+  useEffect(() => {
+    if (isModalOpen && editData) {
+      reset({
+        name: editData.name,
+        slug: editData.slug,
+        description: editData.description ?? "",
+      });
+    }
+  }, [isModalOpen, editData, reset]);
 
   const slug = useWatch({ control, name: "slug" });
   const slugPreview =
     slug && !errors.slug ? (
       <>
         Your API path will be{" "}
-        <code className="font-mono text-foreground">/api/{slug}/filename.json</code>
+        <code className="font-mono text-foreground">
+          /api/{slug}/filename.json
+        </code>
       </>
     ) : undefined;
 
-  const { mutateAsync: createProject, isPending: isProjectCreating } =
+  const { mutate: createProject, isPending: isProjectCreating } =
     useCreateProject();
+  const { mutate: updateProject, isPending: isProjectUpdating } =
+    useUpdateProject();
+  const isSubmitting = isProjectCreating || isProjectUpdating;
 
   const handleOpenChange = useCallback(
-    (open: boolean) => {
-      setIsModalOpen(open);
-      if (!open) reset();
+    (nextOpen: boolean) => {
+      if (!isControlled) setInternalOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+      if (!nextOpen) reset(emptyValues);
     },
-    [reset],
+    [isControlled, onOpenChange, reset],
   );
 
   const onSubmit = useCallback(
     (data: ProjectFormValues) => {
-      createProject(
-        { data },
-        {
-          onSuccess: () => {
-            handleOpenChange(false);
-          },
-        },
-      );
+      const onSuccess = () => handleOpenChange(false);
+
+      if (isEdit && editData) {
+        updateProject({ slug: editData.slug, data }, { onSuccess });
+      } else {
+        createProject({ data }, { onSuccess });
+      }
     },
-    [createProject, handleOpenChange],
+    [isEdit, editData, updateProject, createProject, handleOpenChange],
   );
 
-  const isSaveDisabled = !isDirty || !isValid || isProjectCreating;
+  const isSaveDisabled = !isDirty || !isValid || isSubmitting;
+  const actionLabel = isEdit ? "Update Project" : "Create Project";
+
   return (
     <BaseDialog
-      title="Create Project"
-      description="Add a new project for managing translations"
+      title={isEdit ? "Update Project" : "Create Project"}
+      description={
+        isEdit
+          ? "Update the project details"
+          : "Add a new project for managing translations"
+      }
       showCloseButton
       open={isModalOpen}
       onOpenChange={handleOpenChange}
       triggerButton={
-        <BaseButton label="Create Project" size="lg" icon={<Plus />} />
+        isEdit ? undefined : (
+          <BaseButton label="Create Project" size="lg" icon={<Plus />} />
+        )
       }
       actionButton={
         <BaseButton
-          label="Create Project"
+          label={actionLabel}
           type="submit"
           form="project-form"
           size="lg"
           isDisabled={isSaveDisabled}
-          isLoading={isProjectCreating}
+          isLoading={isSubmitting}
         />
       }
       cancelButton={<BaseButton label="Cancel" size="lg" variant="secondary" />}

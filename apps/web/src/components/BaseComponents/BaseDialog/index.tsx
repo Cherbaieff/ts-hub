@@ -15,7 +15,7 @@ type DialogProps = {
   children: React.ReactNode;
   cancelButton?: React.ReactElement;
   actionButton: React.ReactElement;
-  triggerButton: React.ReactElement;
+  triggerButton?: React.ReactElement;
   showCloseButton?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -36,7 +36,7 @@ export function BaseDialog({
 }: DialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={triggerButton}></DialogTrigger>
+      {triggerButton && <DialogTrigger render={triggerButton}></DialogTrigger>}
       <DialogContent
         className="sm:max-w-lg px-4 py-6"
         showCloseButton={showCloseButton}

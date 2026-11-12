@@ -7,19 +7,10 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { CircleHelp } from "lucide-react";
-import type { ReactNode } from "react";
+import type { BaseTableColumn } from "../types";
 
-export type BaseTableHeaderColumn = {
-  id: string;
-  text: string;
-  icon?: ReactNode;
-  tooltip?: ReactNode;
-  align?: "left" | "center" | "right";
-  className?: string;
-};
-
-type BaseTableHeaderProps = {
-  columns: BaseTableHeaderColumn[];
+export type BaseTableHeaderProps = {
+  columns: BaseTableColumn[];
 };
 
 export function BaseTableHeader({ columns }: BaseTableHeaderProps) {
