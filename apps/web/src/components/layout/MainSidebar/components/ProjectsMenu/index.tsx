@@ -16,7 +16,7 @@ import {
 import { ChevronDown, ChevronRight, Folder } from "lucide-react";
 import { useState } from "react";
 import type { ProjectResponseDto } from "@/api/generated/models";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 type ProjectMenuProps = {
   projects: ProjectResponseDto[];
@@ -27,7 +27,9 @@ export function ProjectsMenu({
   projects,
   isProjectsLoading,
 }: ProjectMenuProps) {
-  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isProjectsSectionActive = pathname.startsWith("/projects");
+  const [open, setOpen] = useState(isProjectsSectionActive);
 
   return (
     <SidebarMenu>
@@ -37,7 +39,10 @@ export function ProjectsMenu({
         open={open}
         onOpenChange={setOpen}
       >
-        <SidebarMenuButton render={<NavLink to={`/projects`} />}>
+        <SidebarMenuButton
+          isActive={pathname === "/projects"}
+          render={<NavLink to={`/projects`} />}
+        >
           Projects
         </SidebarMenuButton>
 
@@ -60,7 +65,8 @@ export function ProjectsMenu({
               : projects.map((project) => (
                   <SidebarMenuSubItem key={project.id}>
                     <SidebarMenuSubButton
-                      render={<NavLink to={`projects/${project.slug}`} />}
+                      isActive={pathname === `/projects/${project.slug}`}
+                      render={<NavLink to={`/projects/${project.slug}`} />}
                     >
                       <Folder className="lucide" size={12} />
                       {project.name}
