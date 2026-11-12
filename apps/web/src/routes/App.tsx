@@ -1,6 +1,8 @@
 import { MainSidebar } from "@/components/layout/MainSidebar";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Outlet } from "react-router-dom";
+import { AppErrorBoundary } from "@/components/errors/AppErrorBoundary";
+import { RouteErrorFallback } from "@/components/errors/RouteErrorFallback";
 
 export function App() {
   return (
@@ -8,14 +10,10 @@ export function App() {
       <MainSidebar />
 
       <SidebarInset>
-        {/* <header className="border-b">
-          <Navigation />
-        </header> */}
-
-        {/* Add  */}
-
         <main className="flex-1 px-4 py-6">
-          <Outlet />
+          <AppErrorBoundary FallbackComponent={RouteErrorFallback}>
+            <Outlet />
+          </AppErrorBoundary>
         </main>
       </SidebarInset>
     </SidebarProvider>

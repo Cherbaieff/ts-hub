@@ -10,14 +10,12 @@ export const useCreateProject = () => {
 
   return useProjectsControllerCreate({
     mutation: {
+      meta: { errorMessage: "Something went wrong creating project" },
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: getProjectsControllerFindAllQueryKey(),
         });
         toast.success("The project has been successfully created.");
-      },
-      onError: () => {
-        toast.error("Something went wrong creating project");
       },
     },
   });

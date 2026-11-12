@@ -12,6 +12,7 @@ export const useUpdateProject = () => {
 
   return useProjectsControllerUpdate({
     mutation: {
+      meta: { errorMessage: "Something went wrong updating project" },
       onSuccess: async (_, variables) => {
         await Promise.all([
           (queryClient.invalidateQueries({
@@ -22,9 +23,6 @@ export const useUpdateProject = () => {
           })),
         ]);
         toast.success("The project has been successfully updated.");
-      },
-      onError: () => {
-        toast.error("Something went wrong updating project");
       },
     },
   });

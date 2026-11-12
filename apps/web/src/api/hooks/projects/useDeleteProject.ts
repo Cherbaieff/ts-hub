@@ -11,14 +11,12 @@ export const useDeleteProject = () => {
 
   return useProjectsControllerDelete({
     mutation: {
+      meta: { errorMessage: "Something went wrong deleting project" },
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: getProjectsControllerFindAllQueryKey(),
         });
         toast.success("The project has been successfully deleted.");
-      },
-      onError: () => {
-        toast.error("Something went wrong deleting project");
       },
     },
   });
