@@ -1,8 +1,9 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
@@ -37,5 +38,25 @@ export class TranslationFilesController {
     @Body() createTranslationFileDto: CreateTranslationFileDto,
   ) {
     return this.translationFilesService.create(slug, createTranslationFileDto);
+  }
+
+  @ApiOperation({
+    summary: 'Get all translation files',
+    description:
+      'Returns all translation files belonging to the specified project, sorted by namespace in ascending order. Returns an empty array if the project has no files.',
+  })
+  @ApiOkResponse({
+    type: [TranslationFileResponseDto],
+    description: 'Files retrieved successfully',
+  })
+  @ApiNotFoundResponse({ description: 'Project not found' })
+  @ApiParam({
+    name: 'slug',
+    description: 'Unique slug of the project.',
+    example: 'dcr-ui',
+  })
+  @Get()
+  async findAll(@Param('slug') slug: string) {
+    return this.translationFilesService.findAll(slug);
   }
 }

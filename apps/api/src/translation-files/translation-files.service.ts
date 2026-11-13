@@ -38,4 +38,16 @@ export class TranslationFilesService {
       throw error;
     }
   }
+
+  async findAll(slug: string) {
+    const existingProject = await this.projectsService.findOne(slug);
+
+    return this.prismaService.translationFile.findMany({
+      where: {
+        projectId: existingProject.id,
+      },
+      orderBy: { namespace: 'asc' },
+      omit: { projectId: true },
+    });
+  }
 }
