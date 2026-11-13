@@ -51,7 +51,7 @@ describe('TranslationFilesService', () => {
 
       const translationFileMock = {
         id: 2,
-        filename: 'test.json',
+        namespace: 'test.json',
         createdAt: '2026-11-08T20:43:37.419Z',
         updatedAt: '2026-11-08T20:43:37.419Z',
       };
@@ -60,7 +60,7 @@ describe('TranslationFilesService', () => {
       prismaMock.translationFile.create.mockResolvedValue(translationFileMock);
 
       const result = await service.create(projectMock.slug, {
-        filename: 'test.json',
+        namespace: 'test.json',
       });
 
       expect(result).toEqual(translationFileMock);
@@ -68,7 +68,7 @@ describe('TranslationFilesService', () => {
       expect(prismaMock.translationFile.create).toHaveBeenCalledTimes(1);
       expect(prismaMock.translationFile.create).toHaveBeenCalledWith({
         data: {
-          filename: 'test.json',
+          namespace: 'test.json',
           projectId: projectMock.id,
         },
         omit: {
@@ -83,7 +83,7 @@ describe('TranslationFilesService', () => {
       );
 
       await expect(
-        service.create('test', { filename: 'test' }),
+        service.create('test', { namespace: 'test' }),
       ).rejects.toThrow(NotFoundException);
 
       expect(prismaMock.translationFile.create).not.toHaveBeenCalled();
@@ -105,13 +105,13 @@ describe('TranslationFilesService', () => {
       prismaMock.translationFile.create.mockRejectedValue(databaseError);
 
       await expect(
-        service.create(projectMock.slug, { filename: 'test.json' }),
+        service.create(projectMock.slug, { namespace: 'test.json' }),
       ).rejects.toThrow(databaseError);
 
       expect(prismaMock.translationFile.create).toHaveBeenCalledTimes(1);
     });
 
-    it('should throw ConflictException when the filename already exists in the project', async () => {
+    it('should throw ConflictException when the namespace already exists in the project', async () => {
       const prismaError = new PrismaClientKnownRequestError(
         'Unique constraint failed',
         {
@@ -133,13 +133,13 @@ describe('TranslationFilesService', () => {
       prismaMock.translationFile.create.mockRejectedValue(prismaError);
 
       await expect(
-        service.create('test-two', { filename: 'test.json' }),
+        service.create('test-two', { namespace: 'test.json' }),
       ).rejects.toThrow(ConflictException);
 
       expect(prismaMock.translationFile.create).toHaveBeenCalledTimes(1);
       expect(prismaMock.translationFile.create).toHaveBeenCalledWith({
         data: {
-          filename: 'test.json',
+          namespace: 'test.json',
           projectId: projectMock.id,
         },
         omit: {

@@ -20,7 +20,7 @@ export class TranslationFilesService {
     try {
       return await this.prismaService.translationFile.create({
         data: {
-          filename: createTranslationFileDto.filename,
+          namespace: createTranslationFileDto.namespace,
           projectId: project.id,
         },
         omit: {

@@ -11,7 +11,7 @@ export class TranslationFileResponseDto {
     example: 'translation.json',
     description: 'Readable file name',
   })
-  filename: string;
+  namespace: string;
 
   @ApiProperty({
     type: String,

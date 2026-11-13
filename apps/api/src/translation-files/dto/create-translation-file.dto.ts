@@ -13,5 +13,5 @@ export class CreateTranslationFileDto {
     message: 'File name cannot contain only whitespace.',
   })
   @IsString()
-  filename: string;
+  namespace: string;
 }

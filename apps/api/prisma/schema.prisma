@@ -20,11 +20,11 @@ model Project {
 
 model TranslationFile {
   id        Int      @id @default(autoincrement())
-  filename  String
+  namespace String
   projectId Int
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([projectId, filename])
+  @@unique([projectId, namespace])
 }
