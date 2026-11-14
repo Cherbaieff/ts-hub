@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -12,6 +20,7 @@ import {
 import { TranslationFilesService } from './translation-files.service';
 import { CreateTranslationFileDto } from './dto/create-translation-file.dto';
 import { TranslationFileResponseDto } from './dto/translation-file-response.dto';
+import { UpdateTranslationFileDto } from './dto/update-translation-file.dto';
 
 @ApiTags('Translation Files')
 @ApiParam({
@@ -89,6 +98,42 @@ export class TranslationFilesController {
   @Get()
   async findAll(@Param('slug') slug: string) {
     return this.translationFilesService.findAll(slug);
+  }
+
+  @ApiOperation({
+    summary: 'Update a translation file',
+    description:
+      'Renames a translation file within the specified project. The current namespace identifies the file, while the new namespace is provided in the request body.',
+  })
+  @ApiOkResponse({
+    type: TranslationFileResponseDto,
+    description: 'Translation file updated successfully.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Project or translation file not found.',
+  })
+  @ApiConflictResponse({ description: 'Translation file already exists' })
+  @ApiParam({
+    name: 'slug',
+    description: 'Unique slug of the project.',
+    example: 'dcr-ui',
+  })
+  @ApiParam({
+    name: 'namespace',
+    description: 'Namespace of the translation file (without .json).',
+    example: 'translation',
+  })
+  @Patch(':namespace')
+  async update(
+    @Param('slug') slug: string,
+    @Param('namespace') namespace: string,
+    @Body() updateTranslationFileDto: UpdateTranslationFileDto,
+  ) {
+    return this.translationFilesService.update(
+      slug,
+      namespace,
+      updateTranslationFileDto,
+    );
   }
 
   @ApiOperation({

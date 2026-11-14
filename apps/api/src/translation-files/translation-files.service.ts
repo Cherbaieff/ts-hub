@@ -7,6 +7,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { ProjectsService } from 'src/projects/projects.service';
 import { CreateTranslationFileDto } from './dto/create-translation-file.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { UpdateTranslationFileDto } from './dto/update-translation-file.dto';
 
 @Injectable()
 export class TranslationFilesService {
@@ -76,6 +77,38 @@ export class TranslationFilesService {
       orderBy: { namespace: 'asc' },
       omit: { projectId: true },
     });
+  }
+
+  async update(
+    slug: string,
+    namespace: string,
+    updateTranslationFileDto: UpdateTranslationFileDto,
+  ) {
+    const existingTranslationFile = await this.findExistingTranslationFile(
+      slug,
+      namespace,
+    );
+
+    try {
+      return await this.prismaService.translationFile.update({
+        where: {
+          projectId_namespace: {
+            projectId: existingTranslationFile.projectId,
+            namespace: existingTranslationFile.namespace,
+          },
+        },
+        data: updateTranslationFileDto,
+      });
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          throw new ConflictException(
+            'Translation file with this namespace already exists in the project',
+          );
+        }
+      }
+      throw error;
+    }
   }
 
   async delete(slug: string, namespace: string) {
