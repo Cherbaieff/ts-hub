@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ProjectsService } from 'src/projects/projects.service';
 import { CreateTranslationFileDto } from './dto/create-translation-file.dto';
@@ -10,6 +14,25 @@ export class TranslationFilesService {
     private readonly prismaService: PrismaService,
     private readonly projectsService: ProjectsService,
   ) {}
+
+  private async findExistingTranslationFile(slug: string, namespace: string) {
+    const existingProject = await this.projectsService.findOne(slug);
+
+    const existingTranslationFile =
+      await this.prismaService.translationFile.findUnique({
+        where: {
+          projectId_namespace: { projectId: existingProject.id, namespace },
+        },
+      });
+
+    if (!existingTranslationFile) {
+      throw new NotFoundException(
+        `The translation file "${namespace}" not found in the project`,
+      );
+    }
+
+    return existingTranslationFile;
+  }
 
   async create(
     slug: string,
@@ -37,6 +60,10 @@ export class TranslationFilesService {
       }
       throw error;
     }
+  }
+
+  async findOne(slug: string, namespace: string) {
+    return this.findExistingTranslationFile(slug, namespace);
   }
 
   async findAll(slug: string) {

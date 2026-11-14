@@ -13,6 +13,11 @@ import { CreateTranslationFileDto } from './dto/create-translation-file.dto';
 import { TranslationFileResponseDto } from './dto/translation-file-response.dto';
 
 @ApiTags('Translation Files')
+@ApiParam({
+  name: 'slug',
+  description: 'Unique slug of the project.',
+  example: 'dcr-ui',
+})
 @Controller('projects/:slug/files')
 export class TranslationFilesController {
   constructor(
@@ -25,11 +30,6 @@ export class TranslationFilesController {
       'Creates a new translation file within a specific project. The project is identified by its unique slug.',
   })
   @ApiCreatedResponse({ type: TranslationFileResponseDto })
-  @ApiParam({
-    name: 'slug',
-    description: 'Unique slug of the project.',
-    example: 'dcr-ui',
-  })
   @ApiNotFoundResponse({ description: 'Project not found' })
   @ApiConflictResponse({ description: 'Translation file already exists' })
   @Post()
@@ -38,6 +38,36 @@ export class TranslationFilesController {
     @Body() createTranslationFileDto: CreateTranslationFileDto,
   ) {
     return this.translationFilesService.create(slug, createTranslationFileDto);
+  }
+
+  @ApiOperation({
+    summary: 'Get a translation file',
+    description:
+      'Retrieves a translation file by its namespace within the specified project.',
+  })
+  @ApiOkResponse({
+    type: TranslationFileResponseDto,
+    description: 'Translation file retrieved successfully.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Project or translation file not found.',
+  })
+  @ApiParam({
+    name: 'slug',
+    description: 'Unique slug of the project.',
+    example: 'dcr-ui',
+  })
+  @ApiParam({
+    name: 'namespace',
+    description: 'Namespace of the translation file (without .json).',
+    example: 'translation',
+  })
+  @Get(':namespace')
+  async findOne(
+    @Param('slug') slug: string,
+    @Param('namespace') namespace: string,
+  ) {
+    return this.translationFilesService.findOne(slug, namespace);
   }
 
   @ApiOperation({
@@ -51,9 +81,9 @@ export class TranslationFilesController {
   })
   @ApiNotFoundResponse({ description: 'Project not found' })
   @ApiParam({
-    name: 'slug',
-    description: 'Unique slug of the project.',
-    example: 'dcr-ui',
+    name: 'namespace',
+    description: 'Namespace of the translation file.',
+    example: 'translation.json',
   })
   @Get()
   async findAll(@Param('slug') slug: string) {
