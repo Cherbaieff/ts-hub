@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -88,5 +89,34 @@ export class TranslationFilesController {
   @Get()
   async findAll(@Param('slug') slug: string) {
     return this.translationFilesService.findAll(slug);
+  }
+
+  @ApiOperation({
+    summary: 'Delete a translation file',
+    description:
+      'Deletes a translation file by its namespace within the specified project.',
+  })
+  @ApiNoContentResponse({
+    description: 'Translation file deleted successfully.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Project or translation file not found.',
+  })
+  @ApiParam({
+    name: 'slug',
+    description: 'Unique slug of the project.',
+    example: 'dcr-ui',
+  })
+  @ApiParam({
+    name: 'namespace',
+    description: 'Namespace of the translation file (without .json).',
+    example: 'translation',
+  })
+  @Delete(':namespace')
+  async delete(
+    @Param('slug') slug: string,
+    @Param('namespace') namespace: string,
+  ) {
+    return this.translationFilesService.delete(slug, namespace);
   }
 }

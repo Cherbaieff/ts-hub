@@ -77,4 +77,20 @@ export class TranslationFilesService {
       omit: { projectId: true },
     });
   }
+
+  async delete(slug: string, namespace: string) {
+    const existingTranslatioFile = await this.findExistingTranslationFile(
+      slug,
+      namespace,
+    );
+
+    await this.prismaService.translationFile.delete({
+      where: {
+        projectId_namespace: {
+          projectId: existingTranslatioFile.projectId,
+          namespace: existingTranslatioFile.namespace,
+        },
+      },
+    });
+  }
 }
