@@ -288,7 +288,7 @@ describe('Projects Service', () => {
       expect(prismaMock.project.update).toHaveBeenCalledTimes(1);
     });
 
-    it('should rethrow unexpected database error on create', async () => {
+    it('should rethrow unexpected database error on update', async () => {
       const existingProject = {
         id: 1,
         name: 'Test One',
