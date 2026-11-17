@@ -20,7 +20,8 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "db:test:up": "docker compose up -d postgres-test",
-    "db:test:migrate": "DOTENV_CONFIG_PATH=.env.test prisma migrate deploy",
+    "db:test:check": "DOTENV_CONFIG_PATH=.env.test node -r dotenv/config scripts/check-test-db.cjs",
+    "db:test:migrate": "pnpm run db:test:check && DOTENV_CONFIG_PATH=.env.test prisma migrate deploy",
     "test:integration": "pnpm run db:test:up && pnpm run db:test:migrate && DOTENV_CONFIG_PATH=.env.test NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-integration.json --runInBand",
     "test:e2e": "pnpm run db:test:up && pnpm run db:test:migrate && DOTENV_CONFIG_PATH=.env.test NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --runInBand"
   },
@@ -54,6 +55,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.10.7",
     "@types/supertest": "^6.0.2",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
