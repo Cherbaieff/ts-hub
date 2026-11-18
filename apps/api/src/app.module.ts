@@ -8,6 +8,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ProjectsService } from './projects/projects.service';
 import { TranslationFilesModule } from './translation-files/translation-files.module';
+import { TranslationKeysModule } from './translation-keys/translation-key.module';
+import { TranslationValuesModule } from './translation-values/translation-values.module';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { TranslationFilesModule } from './translation-files/translation-files.mo
     PrismaModule,
     ProjectsModule,
     TranslationFilesModule,
+    TranslationKeysModule,
+    TranslationValuesModule,
   ],
   controllers: [AppController],
   providers: [AppService, ProjectsService],
