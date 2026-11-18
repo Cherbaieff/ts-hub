@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TranslationKeysService } from './translation-keys.service';
-import { TranslationKeysController } from './translation-keys.controller';
+import { TranslationFileKeysController } from './translation-file-keys.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
+import { TranslationKeysController } from './translation-keys.controller';
 
 @Module({
   imports: [PrismaModule],
   providers: [TranslationKeysService],
-  controllers: [TranslationKeysController],
+  controllers: [TranslationFileKeysController, TranslationKeysController],
 })
 export class TranslationKeysModule {}

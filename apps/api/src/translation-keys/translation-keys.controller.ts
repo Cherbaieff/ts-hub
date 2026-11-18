@@ -1,57 +1,47 @@
-import { Body, Controller, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { TranslationKeysService } from './translation-keys.service';
-import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import {
-  ApiConflictResponse,
-  ApiCreatedResponse,
-  ApiInternalServerErrorResponse,
+  ApiBadRequestResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { TranslationKeyResponseDto } from './dto/translation-key-response.dto';
 
-@ApiTags('Translation Keys')
-@ApiParam({
-  name: 'translationFileId',
-  description: 'ID of the translation file.',
-  example: 10,
+@ApiTags({
+  name: 'Translation Keys',
 })
-@Controller('translation-files/:translationFileId/keys')
+@Controller('translation-keys')
 export class TranslationKeysController {
   constructor(
     private readonly translationKeysService: TranslationKeysService,
   ) {}
 
   @ApiOperation({
-    summary: 'Create a translation key',
+    summary: 'Get a translation key by ID',
     description:
-      'Creates a new translation key in the specified translation file and automatically creates its English (en-US) translation.',
+      'Retrieves a translation key by its unique identifier, including all associated translations and their locale codes. Archived translation keys are excluded.',
   })
-  @ApiCreatedResponse({
-    description:
-      'Translation key and its English translation created successfully.',
+  @ApiParam({
+    name: 'id',
+    description: 'Unique identifier of the translation key.',
+    type: Number,
+    example: 1,
+  })
+  @ApiOkResponse({
+    description: 'Translation key retrieved successfully.',
     type: TranslationKeyResponseDto,
   })
+  @ApiBadRequestResponse({
+    description: 'Invalid translation key ID.',
+  })
   @ApiNotFoundResponse({
-    description: 'The specified translation file was not found.',
+    description: 'Translation key was not found or has been archived.',
   })
-  @ApiInternalServerErrorResponse({
-    description: 'An internal server error occurred.',
-  })
-  @ApiConflictResponse({
-    description:
-      'A translation key with the same path already exists in this file.',
-  })
-  @Post()
-  create(
-    @Param('translationFileId', ParseIntPipe) translationFileId: number,
-    @Body() createTranslationKeyDto: CreateTranslationKeyDto,
-  ) {
-    return this.translationKeysService.create(
-      translationFileId,
-      createTranslationKeyDto,
-    );
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.translationKeysService.findOne(id);
   }
 }

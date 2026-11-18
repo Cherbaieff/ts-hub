@@ -12,6 +12,37 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 export class TranslationKeysService {
   constructor(private readonly prismaService: PrismaService) {}
 
+  private async findExistingTranslationKey(id: number) {
+    const existingTranslationKey =
+      await this.prismaService.translationKey.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          translationFileId: true,
+          path: true,
+          translationValues: {
+            select: {
+              id: true,
+              text: true,
+              locale: {
+                select: {
+                  code: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+    if (!existingTranslationKey) {
+      throw new NotFoundException(
+        `Translation key with the ID: ${id} is not found`,
+      );
+    }
+
+    return existingTranslationKey;
+  }
+
   async create(
     translationFileId: number,
     createTranslationKeyDto: CreateTranslationKeyDto,
@@ -79,5 +110,9 @@ export class TranslationKeysService {
 
       throw error;
     }
+  }
+
+  async findOne(id: number) {
+    return this.findExistingTranslationKey(id);
   }
 }
