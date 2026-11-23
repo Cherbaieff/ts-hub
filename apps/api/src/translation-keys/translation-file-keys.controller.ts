@@ -1,16 +1,29 @@
-import { Body, Controller, Param, ParseIntPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { TranslationKeysService } from './translation-keys.service';
 import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import {
+  ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { TranslationKeyResponseDto } from './dto/translation-key-response.dto';
+import { FindTranslationKeysQueryDto } from './dto/find-translation-keys-query.dto';
+import { TranslationKeysListResponseDto } from './dto/translation-keys-list-response.dto';
 
 @ApiTags('Translation Keys')
 @ApiParam({
@@ -53,5 +66,31 @@ export class TranslationFileKeysController {
       translationFileId,
       createTranslationKeyDto,
     );
+  }
+
+  @ApiOperation({
+    summary: 'Get translation keys for a specific translation file',
+    description:
+      'Retrieves a paginated list of active translation keys for the specified translation file, including their translations. Supports case-insensitive search by key path.',
+  })
+  @ApiOkResponse({
+    description: 'Paginated translation keys retrieved successfully.',
+    type: TranslationKeysListResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'The specified translation file was not found.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid translation file ID or query parameters.',
+  })
+  @ApiQuery({
+    type: FindTranslationKeysQueryDto,
+  })
+  @Get()
+  async findAll(
+    @Param('translationFileId', ParseIntPipe) translationFileId: number,
+    @Query() query: FindTranslationKeysQueryDto,
+  ) {
+    return this.translationKeysService.findAll(translationFileId, query);
   }
 }

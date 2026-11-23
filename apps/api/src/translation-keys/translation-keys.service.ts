@@ -7,6 +7,7 @@ import {
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { FindTranslationKeysQueryDto } from './dto/find-translation-keys-query.dto';
 
 @Injectable()
 export class TranslationKeysService {
@@ -15,7 +16,7 @@ export class TranslationKeysService {
   private async findExistingTranslationKey(id: number) {
     const existingTranslationKey =
       await this.prismaService.translationKey.findUnique({
-        where: { id },
+        where: { id, deletedAt: null },
         select: {
           id: true,
           translationFileId: true,
@@ -114,5 +115,73 @@ export class TranslationKeysService {
 
   async findOne(id: number) {
     return this.findExistingTranslationKey(id);
+  }
+
+  private async filterTranslationKeys(
+    translationFileId: number,
+    query: FindTranslationKeysQueryDto,
+  ) {
+    const { search = '', page = 1, limit = 20 } = query;
+
+    const where = {
+      translationFileId,
+      deletedAt: null,
+      ...(search && {
+        pathKey: { contains: search, mode: 'insensitive' as const },
+      }),
+    };
+
+    const [filteredData, totalCount] = await Promise.all([
+      this.prismaService.translationKey.findMany({
+        where,
+        orderBy: { id: 'asc' as const },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          translationFileId: true,
+          path: true,
+          translationValues: {
+            select: {
+              id: true,
+              text: true,
+              locale: {
+                select: {
+                  code: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prismaService.translationKey.count({
+        where,
+      }),
+    ]);
+
+    return {
+      data: filteredData,
+      meta: {
+        page,
+        limit,
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
+  }
+
+  async findAll(translationFileId: number, query: FindTranslationKeysQueryDto) {
+    const existingTranslationFile =
+      await this.prismaService.translationFile.findUnique({
+        where: { id: translationFileId },
+      });
+
+    if (!existingTranslationFile) {
+      throw new NotFoundException(
+        `Translation file with ID: ${translationFileId} not found`,
+      );
+    }
+
+    return this.filterTranslationKeys(translationFileId, query);
   }
 }
