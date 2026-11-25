@@ -230,4 +230,15 @@ export class TranslationKeysService {
       throw error;
     }
   }
+
+  async delete(id: number) {
+    const existingTranslationKey = await this.findExistingTranslationKey(id);
+
+    await this.prismaService.translationKey.update({
+      where: { id: existingTranslationKey.id, deletedAt: null },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+  }
 }

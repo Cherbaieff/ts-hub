@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -10,6 +13,7 @@ import { TranslationKeysService } from './translation-keys.service';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -85,5 +89,31 @@ export class TranslationKeysController {
     @Body() updateTranslationKeyDto: UpdateTranslationKeyDto,
   ) {
     return this.translationKeysService.update(id, updateTranslationKeyDto);
+  }
+
+  @ApiOperation({
+    summary: 'Archive a translation key',
+    description:
+      'Archives an existing translation key by its unique identifier using soft deletion. The key and its associated translations remain stored in the database.',
+  })
+  @ApiNoContentResponse({
+    description: 'Translation key archived successfully.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid translation key ID.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Translation key was not found or has already been archived.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Unique identifier of the translation key.',
+    type: Number,
+    example: 1,
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':id')
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    return this.translationKeysService.delete(id);
   }
 }
