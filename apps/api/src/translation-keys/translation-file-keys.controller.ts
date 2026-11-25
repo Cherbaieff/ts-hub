@@ -18,7 +18,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { TranslationKeyResponseDto } from './dto/translation-key-response.dto';
@@ -82,9 +81,6 @@ export class TranslationFileKeysController {
   })
   @ApiBadRequestResponse({
     description: 'Invalid translation file ID or query parameters.',
-  })
-  @ApiQuery({
-    type: FindTranslationKeysQueryDto,
   })
   @Get()
   async findAll(

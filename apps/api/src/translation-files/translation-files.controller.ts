@@ -90,11 +90,6 @@ export class TranslationFilesController {
     description: 'Files retrieved successfully',
   })
   @ApiNotFoundResponse({ description: 'Project not found' })
-  @ApiParam({
-    name: 'namespace',
-    description: 'Namespace of the translation file.',
-    example: 'translation.json',
-  })
   @Get()
   async findAll(@Param('slug') slug: string) {
     return this.translationFilesService.findAll(slug);
