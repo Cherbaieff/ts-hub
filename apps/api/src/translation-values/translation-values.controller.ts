@@ -1,6 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseEnumPipe,
   ParseIntPipe,
@@ -13,6 +16,7 @@ import {
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiInternalServerErrorResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -22,6 +26,7 @@ import {
 import { CreateTranslationValueDto } from './dto/create-translation-value.dto';
 import { TranslationValueResponseDto } from './dto/translation-value-response.dto';
 import { UpdateTranslationValueDto } from './dto/update-translation-value.dto';
+import { LocaleCode } from 'src/common/types/locale';
 
 @ApiTags('Translation Values')
 @ApiParam({
@@ -90,15 +95,15 @@ export class TranslationValuesController {
   @ApiParam({
     name: 'locale',
     description: 'Locale code of the translation value to update.',
-    enum: ['en-US', 'es-US', 'ar-SA'],
+    enum: LocaleCode,
     example: 'es-US',
     required: true,
   })
   @Patch(':locale')
   async update(
     @Param('translationKeyId', ParseIntPipe) translationKeyId: number,
-    @Param('locale', new ParseEnumPipe(['en-US', 'es-US', 'ar-SA']))
-    locale: string,
+    @Param('locale', new ParseEnumPipe(LocaleCode))
+    locale: LocaleCode,
     @Body() updateTranslationValueDto: UpdateTranslationValueDto,
   ) {
     return this.translationValuesService.update(
@@ -106,5 +111,40 @@ export class TranslationValuesController {
       locale,
       updateTranslationValueDto,
     );
+  }
+
+  @ApiOperation({
+    summary: 'Delete a translation value',
+    description:
+      'Deletes an existing translation value for the specified locale. The default English translation cannot be deleted.',
+  })
+  @ApiNoContentResponse({
+    description: 'Translation value deleted successfully.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'Invalid translation key ID, unsupported locale, or an attempt to delete the default English translation.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Translation key or translation value was not found.',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Supported locale is not configured in the database.',
+  })
+  @ApiParam({
+    name: 'locale',
+    description: 'Locale code of the translation value to delete.',
+    enum: LocaleCode,
+    example: 'es-US',
+    required: true,
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':locale')
+  async delete(
+    @Param('translationKeyId', ParseIntPipe) translationKeyId: number,
+    @Param('locale', new ParseEnumPipe(LocaleCode))
+    locale: LocaleCode,
+  ) {
+    return this.translationValuesService.delete(translationKeyId, locale);
   }
 }

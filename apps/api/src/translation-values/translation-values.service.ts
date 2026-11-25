@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -10,6 +11,7 @@ import { TranslationKeysService } from 'src/translation-keys/translation-keys.se
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { TranslationValueResponseDto } from './dto/translation-value-response.dto';
 import { UpdateTranslationValueDto } from './dto/update-translation-value.dto';
+import { LocaleCode } from 'src/common/types/locale';
 
 @Injectable()
 export class TranslationValuesService {
@@ -127,6 +129,47 @@ export class TranslationValuesService {
           'Translation value for the specified locale was not found.',
         );
       }
+      throw error;
+    }
+  }
+
+  async delete(translationKeyId: number, locale: LocaleCode) {
+    const existingTranslationKey =
+      await this.translationKeyService.findOne(translationKeyId);
+
+    if (locale === LocaleCode.EN) {
+      throw new BadRequestException(
+        'The default English translation cannot be deleted.',
+      );
+    }
+
+    const existingLocale = await this.prismaService.locale.findUnique({
+      where: { code: locale },
+    });
+
+    if (!existingLocale) {
+      throw new InternalServerErrorException(
+        'Supported locale is not configured in the database.',
+      );
+    }
+
+    try {
+      await this.prismaService.translationValue.delete({
+        where: {
+          translationKeyId_localeId: {
+            translationKeyId: existingTranslationKey.id,
+            localeId: existingLocale.id,
+          },
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Translation value does not exist');
+      }
+
       throw error;
     }
   }
