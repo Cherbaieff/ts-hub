@@ -1,18 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-
-export class TranslationValueResponseDto {
-  @ApiProperty({ example: 101 })
-  id: number;
-
-  @ApiProperty({ example: 'Save' })
-  text: string;
-
-  @ApiProperty({
-    example: 'en-US',
-    enum: ['en-US', 'es-US', 'ar-SA'],
-  })
-  locale: 'en-US' | 'es-US' | 'ar-SA';
-}
+import { TranslationValueResponseDto } from 'src/translation-values/dto/translation-value-response.dto';
 
 export class TranslationKeyResponseDto {
   @ApiProperty({

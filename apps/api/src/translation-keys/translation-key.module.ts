@@ -8,5 +8,6 @@ import { TranslationKeysController } from './translation-keys.controller';
   imports: [PrismaModule],
   providers: [TranslationKeysService],
   controllers: [TranslationFileKeysController, TranslationKeysController],
+  exports: [TranslationKeysService],
 })
 export class TranslationKeysModule {}
