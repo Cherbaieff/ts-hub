@@ -2,12 +2,14 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTranslationValueDto } from './dto/create-translation-value.dto';
 import { TranslationKeysService } from 'src/translation-keys/translation-keys.service';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { TranslationValueResponseDto } from './dto/translation-value-response.dto';
+import { UpdateTranslationValueDto } from './dto/update-translation-value.dto';
 
 @Injectable()
 export class TranslationValuesService {
@@ -64,6 +66,65 @@ export class TranslationValuesService {
       ) {
         throw new ConflictException(
           'A translation for this locale already exists.',
+        );
+      }
+      throw error;
+    }
+  }
+
+  async update(
+    translationKeyId: number,
+    locale: string,
+    updateTranslationValueDto: UpdateTranslationValueDto,
+  ) {
+    const existingTranslationKey =
+      await this.translationKeyService.findOne(translationKeyId);
+
+    const existingLocale = await this.prismaService.locale.findUnique({
+      where: { code: locale },
+    });
+
+    if (!existingLocale) {
+      throw new InternalServerErrorException(
+        'Supported locale is not configured in the database.',
+      );
+    }
+
+    try {
+      const updatedTranslationValue =
+        await this.prismaService.translationValue.update({
+          where: {
+            translationKeyId_localeId: {
+              translationKeyId: existingTranslationKey.id,
+              localeId: existingLocale.id,
+            },
+          },
+          data: {
+            text: updateTranslationValueDto.text,
+          },
+          select: {
+            id: true,
+            text: true,
+            locale: {
+              select: {
+                code: true,
+              },
+            },
+          },
+        });
+
+      return {
+        id: updatedTranslationValue.id,
+        text: updatedTranslationValue.text,
+        locale: updatedTranslationValue.locale.code,
+      };
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException(
+          'Translation value for the specified locale was not found.',
         );
       }
       throw error;
