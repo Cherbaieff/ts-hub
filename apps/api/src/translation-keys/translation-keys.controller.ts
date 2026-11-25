@@ -1,7 +1,15 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+} from '@nestjs/common';
 import { TranslationKeysService } from './translation-keys.service';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -9,6 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { TranslationKeyResponseDto } from './dto/translation-key-response.dto';
+import { UpdateTranslationKeyDto } from './dto/update-translation-key.dto';
 
 @ApiTags({
   name: 'Translation Keys',
@@ -43,5 +52,38 @@ export class TranslationKeysController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.translationKeysService.findOne(id);
+  }
+
+  @ApiOperation({
+    summary: 'Update a translation key',
+    description:
+      'Updates the path of an existing translation key by its unique identifier. Associated translations remain unchanged.',
+  })
+  @ApiOkResponse({
+    description: 'Translation key updated successfully',
+    type: TranslationKeyResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid translation key ID or request body.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Translation key was not found or has been archived.',
+  })
+  @ApiConflictResponse({
+    description:
+      'A translation key with the same path already exists in this file.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Unique identifier of the translation key.',
+    type: Number,
+    example: 1,
+  })
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateTranslationKeyDto: UpdateTranslationKeyDto,
+  ) {
+    return this.translationKeysService.update(id, updateTranslationKeyDto);
   }
 }

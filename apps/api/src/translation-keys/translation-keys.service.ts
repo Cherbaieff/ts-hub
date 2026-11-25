@@ -8,6 +8,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { FindTranslationKeysQueryDto } from './dto/find-translation-keys-query.dto';
+import { UpdateTranslationKeyDto } from './dto/update-translation-key.dto';
 
 @Injectable()
 export class TranslationKeysService {
@@ -106,7 +107,9 @@ export class TranslationKeysService {
         error instanceof PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('Translation key already exists');
+        throw new ConflictException(
+          'A translation key with the same path already exists in this file.',
+        );
       }
 
       throw error;
@@ -183,5 +186,48 @@ export class TranslationKeysService {
     }
 
     return this.filterTranslationKeys(translationFileId, query);
+  }
+
+  async update(id: number, updateTranslationKeyDto: UpdateTranslationKeyDto) {
+    const existingTranslationKey = await this.findExistingTranslationKey(id);
+
+    const pathKey = JSON.stringify(updateTranslationKeyDto.path);
+
+    try {
+      return await this.prismaService.translationKey.update({
+        where: { id: existingTranslationKey.id },
+        data: {
+          path: updateTranslationKeyDto.path,
+          pathKey,
+        },
+        select: {
+          id: true,
+          translationFileId: true,
+          path: true,
+          translationValues: {
+            select: {
+              id: true,
+              text: true,
+              locale: {
+                select: {
+                  code: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'A translation key with the same path already exists in this file.',
+        );
+      }
+
+      throw error;
+    }
   }
 }
