@@ -1,0 +1,1 @@
+export { useCreateTranslationKey } from "./useCreateTranslationKey";

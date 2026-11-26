@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ type DialogProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   initialFocus?: React.ComponentProps<typeof DialogContent>["initialFocus"];
+  contentClassName?: string;
 };
 
 export function BaseDialog({
@@ -33,12 +35,13 @@ export function BaseDialog({
   open,
   onOpenChange,
   initialFocus,
+  contentClassName,
 }: DialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {triggerButton && <DialogTrigger render={triggerButton}></DialogTrigger>}
       <DialogContent
-        className="sm:max-w-lg px-4 py-6"
+        className={cn("sm:max-w-lg px-4 py-6", contentClassName)}
         showCloseButton={showCloseButton}
         initialFocus={initialFocus}
       >

@@ -1,10 +1,10 @@
 import { BaseBreadcrumbs } from "@/components/BaseComponents/BaseBreadcrumbs";
 import { BaseTypography } from "@/components/BaseComponents/BaseTypography";
-import { BaseButton } from "@/components/BaseComponents/BaseButton";
-import { Folder, Plus } from "lucide-react";
+import { Folder } from "lucide-react";
 import { type ProjectResponseDto } from "@/api/generated/models";
 import { PROJECTS_TAB_CONFIG } from "../../helpers/tab-config";
 import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
+import { TranslationKeyForm } from "@/components/forms/TranslationKeyForm";
 
 type ProjectPageHeaderProps = {
   project: ProjectResponseDto;
@@ -41,11 +41,7 @@ export function ProjectPageHeader({
 
         <div className="flex items-center gap-3">
           {activeTab === PROJECTS_TAB_CONFIG.TRANSLATIONS && (
-            <BaseButton
-              variant="default"
-              icon={<Plus />}
-              label="Add Translation Key"
-            />
+            <TranslationKeyForm slug={project.slug} />
           )}
           {activeTab === PROJECTS_TAB_CONFIG.FILES && (
             <TranslationFileForm
