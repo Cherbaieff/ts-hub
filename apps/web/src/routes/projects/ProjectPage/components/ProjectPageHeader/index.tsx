@@ -1,39 +1,20 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { BaseBreadcrumbs } from "@/components/BaseComponents/BaseBreadcrumbs";
 import { BaseTypography } from "@/components/BaseComponents/BaseTypography";
 import { BaseButton } from "@/components/BaseComponents/BaseButton";
-import { BaseActionsDropdown } from "@/components/BaseComponents/BaseActionsDropdown";
-import { BaseAlertDialog } from "@/components/BaseComponents/BaseAlertDialog";
-import { ProjectForm } from "@/components/forms/ProjectForm";
-import { useDeleteProject } from "@/api/hooks/projects";
 import { Folder, Plus } from "lucide-react";
 import { type ProjectResponseDto } from "@/api/generated/models";
+import { PROJECTS_TAB_CONFIG } from "../../helpers/tab-config";
+import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
 
 type ProjectPageHeaderProps = {
   project: ProjectResponseDto;
+  activeTab: string;
 };
 
-export function ProjectPageHeader({ project }: ProjectPageHeaderProps) {
-  const navigate = useNavigate();
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-
-  const { mutate: deleteProject, isPending: isProjectDeleting } =
-    useDeleteProject();
-
-  const handleConfirmDelete = () => {
-    deleteProject(
-      { slug: project.slug },
-      {
-        onSuccess: () => {
-          setIsDeleteOpen(false);
-          navigate("/projects");
-        },
-      },
-    );
-  };
-
+export function ProjectPageHeader({
+  project,
+  activeTab,
+}: ProjectPageHeaderProps) {
   return (
     <header>
       <BaseBreadcrumbs
@@ -58,43 +39,22 @@ export function ProjectPageHeader({ project }: ProjectPageHeaderProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <BaseButton variant="default" icon={<Plus />} label="Add Key" />
-          <BaseActionsDropdown
-            className="rounded-md border border-border hover:bg-accent aria-expanded:bg-accent dark:hover:bg-accent"
-            actions={[
-              {
-                dropdownText: "Update",
-                dropdownHandler: () => setIsEditOpen(true),
-                includeSeparator: true,
-              },
-              {
-                dropdownText: "Delete",
-                dropdownHandler: () => setIsDeleteOpen(true),
-                variant: "destructive",
-              },
-            ]}
-          />
+        <div className="flex items-center gap-3">
+          {activeTab === PROJECTS_TAB_CONFIG.TRANSLATIONS && (
+            <BaseButton
+              variant="default"
+              icon={<Plus />}
+              label="Add Translation Key"
+            />
+          )}
+          {activeTab === PROJECTS_TAB_CONFIG.FILES && (
+            <TranslationFileForm
+              slug={project.slug}
+              projectName={project.name}
+            />
+          )}
         </div>
       </div>
-
-      <ProjectForm
-        editData={project}
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-      />
-
-      <BaseAlertDialog
-        title="Delete project"
-        description="Pressing Delete removes the translation files completely and irreversibly. Confirm deletion?"
-        descriptionVariant="destructive"
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
-        isLoading={isProjectDeleting}
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        onSuccess={handleConfirmDelete}
-      />
     </header>
   );
 }

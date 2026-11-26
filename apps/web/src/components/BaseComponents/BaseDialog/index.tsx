@@ -11,7 +11,7 @@ import {
 
 type DialogProps = {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   children: React.ReactNode;
   cancelButton?: React.ReactElement;
   actionButton: React.ReactElement;

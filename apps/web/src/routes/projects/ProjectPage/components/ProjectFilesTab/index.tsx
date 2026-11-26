@@ -1,5 +1,9 @@
-import { useTranslationFiles } from "@/api/hooks/files";
+import { useState } from "react";
+import { useDeleteTranslationFile, useTranslationFiles } from "@/api/hooks/files";
 import { BaseTable } from "@/components/BaseComponents/BaseTable";
+import { BaseAlertDialog } from "@/components/BaseComponents/BaseAlertDialog";
+import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
+import type { TranslationFileResponseDto } from "@/api/generated/models";
 import {
   buildFilesTableData,
   filesTableColumns,
@@ -12,17 +16,71 @@ type ProjectFilesTabProps = {
 
 export function ProjectFilesTab({ slug }: ProjectFilesTabProps) {
   const { data: files, isLoading: isFilesLoading } = useTranslationFiles(slug);
+  const {
+    mutate: deleteFile,
+    isPending: isFileDeleting,
+    variables: deleteVariables,
+  } = useDeleteTranslationFile();
+
+  const [renameFile, setRenameFile] =
+    useState<TranslationFileResponseDto | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<TranslationFileResponseDto | null>(null);
+
+  const deletingNamespace = isFileDeleting
+    ? deleteVariables?.namespace
+    : undefined;
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+
+    deleteFile(
+      { slug, namespace: deleteTarget.namespace },
+      { onSuccess: () => setDeleteTarget(null) },
+    );
+  };
 
   if (!isFilesLoading && !files?.length) {
     return <ProjectFilesEmptyState />;
   }
 
-  const rows = buildFilesTableData(files);
+  const rows = buildFilesTableData(files, {
+    onRename: (file) => setRenameFile(file),
+    onDelete: (file) => setDeleteTarget(file),
+    deletingNamespace,
+  });
 
   return (
-    <BaseTable
-      tableHeaderProps={{ columns: filesTableColumns }}
-      tableBodyProps={{ rows, isLoading: isFilesLoading }}
-    />
+    <div className="mt-8">
+      <BaseTable
+        tableHeaderProps={{ columns: filesTableColumns }}
+        tableBodyProps={{ rows, isLoading: isFilesLoading }}
+      />
+
+      {renameFile && (
+        <TranslationFileForm
+          slug={slug}
+          editData={renameFile}
+          open={Boolean(renameFile)}
+          onOpenChange={(open) => {
+            if (!open) setRenameFile(null);
+          }}
+        />
+      )}
+
+      <BaseAlertDialog
+        title="Delete translation file"
+        description="Pressing Delete removes the file and all its translation keys completely and irreversibly. Confirm deletion?"
+        descriptionVariant="destructive"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        isLoading={isFileDeleting}
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        onSuccess={handleConfirmDelete}
+      />
+    </div>
   );
 }

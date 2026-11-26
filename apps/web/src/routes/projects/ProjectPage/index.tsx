@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Files, Globe } from "lucide-react";
 import { useProject } from "@/api/hooks/projects";
@@ -12,6 +13,9 @@ import { ProjectPageSkeleton } from "./components/ProjectPageSkeleton";
 export function ProjectPage() {
   const { project: slug = "" } = useParams<{ project: string }>();
   const { data: project, isLoading, isError } = useProject(slug);
+  const [activeTab, setActiveTab] = useState<string>(
+    PROJECTS_TAB_CONFIG.TRANSLATIONS,
+  );
 
   if (isLoading) {
     return <ProjectPageSkeleton />;
@@ -23,9 +27,9 @@ export function ProjectPage() {
 
   return (
     <div>
-      <ProjectPageHeader project={project} />
+      <ProjectPageHeader project={project} activeTab={activeTab} />
       <div className="mt-8">
-        <Tabs defaultValue={PROJECTS_TAB_CONFIG.TRANSLATIONS}>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList variant="line">
             <TabsTrigger value={PROJECTS_TAB_CONFIG.TRANSLATIONS}>
               <Globe />
