@@ -21,17 +21,26 @@ export type BaseActionsDropdownAction = {
 type BaseActionsDropdownProps = {
   actions: BaseActionsDropdownAction[];
   trigger?: ReactElement;
+  className?: string;
 };
 
 export function BaseActionsDropdown({
   actions,
   trigger,
+  className,
 }: BaseActionsDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          trigger ?? <BaseButton label="" variant="ghost" icon={<Ellipsis />} />
+          trigger ?? (
+            <BaseButton
+              label=""
+              variant="ghost"
+              icon={<Ellipsis />}
+              className={className}
+            />
+          )
         }
       />
       <DropdownMenuContent>
