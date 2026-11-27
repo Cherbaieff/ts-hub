@@ -42,7 +42,16 @@ export class TranslationKeysService {
       );
     }
 
-    return existingTranslationKey;
+    return {
+      ...existingTranslationKey,
+      translationValues: existingTranslationKey.translationValues.map(
+        (translationValue) => ({
+          id: translationValue.id,
+          text: translationValue.text,
+          locale: translationValue.locale.code,
+        }),
+      ),
+    };
   }
 
   async create(
@@ -73,35 +82,47 @@ export class TranslationKeysService {
     const pathKey = JSON.stringify(createTranslationKeyDto.path);
 
     try {
-      return await this.prismaService.translationKey.create({
-        data: {
-          translationFileId,
-          path: createTranslationKeyDto.path,
-          pathKey,
-          translationValues: {
-            create: {
-              localeId: enUsLocale.id,
-              text: createTranslationKeyDto.text,
+      const createdTranslationKey =
+        await this.prismaService.translationKey.create({
+          data: {
+            translationFileId,
+            path: createTranslationKeyDto.path,
+            pathKey,
+            translationValues: {
+              create: {
+                localeId: enUsLocale.id,
+                text: createTranslationKeyDto.text,
+              },
             },
           },
-        },
-        select: {
-          id: true,
-          translationFileId: true,
-          path: true,
-          translationValues: {
-            select: {
-              id: true,
-              text: true,
-              locale: {
-                select: {
-                  code: true,
+          select: {
+            id: true,
+            translationFileId: true,
+            path: true,
+            translationValues: {
+              select: {
+                id: true,
+                text: true,
+                locale: {
+                  select: {
+                    code: true,
+                  },
                 },
               },
             },
           },
-        },
-      });
+        });
+
+      return {
+        ...createdTranslationKey,
+        translationValues: createdTranslationKey.translationValues.map(
+          (translationValue) => ({
+            id: translationValue.id,
+            text: translationValue.text,
+            locale: translationValue.locale.code,
+          }),
+        ),
+      };
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&
@@ -163,7 +184,14 @@ export class TranslationKeysService {
     ]);
 
     return {
-      data: filteredData,
+      data: filteredData.map((key) => ({
+        ...key,
+        translationValues: key.translationValues.map((translationValue) => ({
+          id: translationValue.id,
+          text: translationValue.text,
+          locale: translationValue.locale.code,
+        })),
+      })),
       meta: {
         page,
         limit,
@@ -194,29 +222,41 @@ export class TranslationKeysService {
     const pathKey = JSON.stringify(updateTranslationKeyDto.path);
 
     try {
-      return await this.prismaService.translationKey.update({
-        where: { id: existingTranslationKey.id },
-        data: {
-          path: updateTranslationKeyDto.path,
-          pathKey,
-        },
-        select: {
-          id: true,
-          translationFileId: true,
-          path: true,
-          translationValues: {
-            select: {
-              id: true,
-              text: true,
-              locale: {
-                select: {
-                  code: true,
+      const updatedTranslationKey =
+        await this.prismaService.translationKey.update({
+          where: { id: existingTranslationKey.id },
+          data: {
+            path: updateTranslationKeyDto.path,
+            pathKey,
+          },
+          select: {
+            id: true,
+            translationFileId: true,
+            path: true,
+            translationValues: {
+              select: {
+                id: true,
+                text: true,
+                locale: {
+                  select: {
+                    code: true,
+                  },
                 },
               },
             },
           },
-        },
-      });
+        });
+
+      return {
+        ...updatedTranslationKey,
+        translationValues: updatedTranslationKey.translationValues.map(
+          (translationValue) => ({
+            id: translationValue.id,
+            text: translationValue.text,
+            locale: translationValue.locale.code,
+          }),
+        ),
+      };
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&

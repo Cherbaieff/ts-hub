@@ -23,6 +23,7 @@ type BaseFormSelectProps<T extends FieldValues> = {
   label?: string;
   description?: React.ReactNode;
   placeholder?: string;
+  emptyMessage?: string;
   control: Control<T>;
   options: BaseFormSelectOption[];
 };
@@ -34,6 +35,7 @@ export function BaseFormSelect<T extends FieldValues>({
   label,
   description,
   placeholder,
+  emptyMessage,
   options,
 }: BaseFormSelectProps<T>) {
   return (
@@ -55,6 +57,7 @@ export function BaseFormSelect<T extends FieldValues>({
               onBlur={field.onBlur}
               isInvalid={showError}
               placeholder={placeholder}
+              emptyMessage={emptyMessage}
               options={options}
             />
 

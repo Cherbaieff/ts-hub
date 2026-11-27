@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useDeleteTranslationFile, useTranslationFiles } from "@/api/hooks/files";
+import { useParams } from "react-router-dom";
+import { useDeleteTranslationFile } from "@/api/hooks/files";
 import { BaseTable } from "@/components/BaseComponents/BaseTable";
 import { BaseAlertDialog } from "@/components/BaseComponents/BaseAlertDialog";
 import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
@@ -8,14 +9,12 @@ import {
   buildFilesTableData,
   filesTableColumns,
 } from "../../helpers/table-config";
+import { useProjectOutletContext } from "../../hooks/useProjectOutletContext";
 import { ProjectFilesEmptyState } from "./ProjectFilesEmptyState";
 
-type ProjectFilesTabProps = {
-  slug: string;
-};
-
-export function ProjectFilesTab({ slug }: ProjectFilesTabProps) {
-  const { data: files, isLoading: isFilesLoading } = useTranslationFiles(slug);
+export function ProjectFilesTab() {
+  const { files, isFilesLoading } = useProjectOutletContext();
+  const { project: slug = "" } = useParams<{ project: string }>();
   const {
     mutate: deleteFile,
     isPending: isFileDeleting,

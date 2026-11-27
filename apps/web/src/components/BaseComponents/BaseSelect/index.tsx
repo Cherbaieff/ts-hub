@@ -17,6 +17,7 @@ type BaseSelectProps = {
   onValueChange: (value: string | null) => void;
   options: BaseSelectOption[];
   placeholder?: string;
+  emptyMessage?: string;
   className?: string;
   id?: string;
   onBlur?: () => void;
@@ -28,6 +29,7 @@ export function BaseSelect({
   onValueChange,
   options,
   placeholder,
+  emptyMessage = "No data available",
   className,
   id,
   onBlur,
@@ -48,12 +50,18 @@ export function BaseSelect({
           }
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
+      <SelectContent alignItemWithTrigger={false}>
+        {options.length === 0 ? (
+          <div className="px-2.5 py-4 text-center text-sm text-muted-foreground">
+            {emptyMessage}
+          </div>
+        ) : (
+          options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))
+        )}
       </SelectContent>
     </Select>
   );

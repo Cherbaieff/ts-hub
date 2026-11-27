@@ -12,7 +12,10 @@ function toMarkJSON(mark: MarkRef) {
     : { type: mark.type };
 }
 
-function sameMarks(a?: JSONContent["marks"], b?: JSONContent["marks"]): boolean {
+function sameMarks(
+  a?: JSONContent["marks"],
+  b?: JSONContent["marks"],
+): boolean {
   const aMarks = a ?? [];
   const bMarks = b ?? [];
   if (aMarks.length !== bMarks.length) return false;
@@ -91,7 +94,7 @@ function parseInline(source: string, marks: MarkRef[]): JSONContent[] {
 
     if (char === "{" && source[i + 1] === "{") {
       const close = source.indexOf("}}", i + 2);
-      const name = close !== -1 ? source.slice(i + 2, close) : null;
+      const name = close !== -1 ? source.slice(i + 2, close).trim() : null;
 
       if (name !== null && NAME_RE.test(name)) {
         flushText();
@@ -125,7 +128,9 @@ function parseInline(source: string, marks: MarkRef[]): JSONContent[] {
 
           const mark = markForTag(tagName);
           const innerMarks = mark ? [...marks, mark] : marks;
-          result.push(...parseInline(source.slice(bodyStart, closeIndex), innerMarks));
+          result.push(
+            ...parseInline(source.slice(bodyStart, closeIndex), innerMarks),
+          );
 
           i = closeIndex + `</${tagName}>`.length;
           continue;
