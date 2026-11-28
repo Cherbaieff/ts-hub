@@ -55,6 +55,7 @@ export function BaseTableBody({
       {rows.map((row) => (
         <TableRow
           key={row.id}
+          data-row-id={row.id}
           onClick={row.onClick}
           className={cn(row.onClick && "cursor-pointer", row.className)}
         >

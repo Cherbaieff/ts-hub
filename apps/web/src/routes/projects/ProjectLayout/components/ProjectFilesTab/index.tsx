@@ -8,7 +8,7 @@ import type { TranslationFileResponseDto } from "@/api/generated/models";
 import {
   buildFilesTableData,
   filesTableColumns,
-} from "../../helpers/table-config";
+} from "../../helpers/table-files-config";
 import { useProjectOutletContext } from "../../hooks/useProjectOutletContext";
 import { ProjectFilesEmptyState } from "./ProjectFilesEmptyState";
 

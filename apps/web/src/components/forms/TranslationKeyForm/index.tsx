@@ -61,6 +61,7 @@ function getStatus(error: unknown): number | undefined {
 type TranslationKeyFormProps = {
   slug: string;
   editKey?: TranslationKeyResponseDto;
+  initialTranslationLocale?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -68,6 +69,7 @@ type TranslationKeyFormProps = {
 export function TranslationKeyForm({
   slug,
   editKey,
+  initialTranslationLocale,
   open,
   onOpenChange,
 }: TranslationKeyFormProps) {
@@ -102,6 +104,10 @@ export function TranslationKeyForm({
   const translationDir = translationLocale === "ar-SA" ? "rtl" : "ltr";
   const englishText = useWatch({ control, name: "englishText" });
   const translationText = useWatch({ control, name: "translationText" }) ?? "";
+  const watchedFileId = useWatch({ control, name: "translationFileId" });
+  const relevantFileId = editKey
+    ? editKey.translationFileId
+    : Number(watchedFileId);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -111,11 +117,16 @@ export function TranslationKeyForm({
       const englishValue = editKey.translationValues.find(
         (value) => value.locale === "en-US",
       );
-      reset({ ...emptyValues, englishText: englishValue?.text ?? "" });
+      reset({
+        ...emptyValues,
+        englishText: englishValue?.text ?? "",
+        translationLocale:
+          initialTranslationLocale ?? emptyValues.translationLocale,
+      });
     } else {
       reset(emptyValues);
     }
-  }, [isModalOpen, editKey, reset]);
+  }, [isModalOpen, editKey, initialTranslationLocale, reset]);
 
   useEffect(() => {
     if (!isModalOpen || !editKey) return;
@@ -135,8 +146,8 @@ export function TranslationKeyForm({
   );
 
   const { mutateAsync: createKey } = useCreateTranslationKey();
-  const { mutateAsync: createValue } = useCreateTranslationValue();
-  const { mutateAsync: updateValue } = useUpdateTranslationValue();
+  const { mutateAsync: createValue } = useCreateTranslationValue(relevantFileId);
+  const { mutateAsync: updateValue } = useUpdateTranslationValue(relevantFileId);
 
   const applyKeyCreationError = useCallback(
     (error: unknown) => {
@@ -284,20 +295,20 @@ export function TranslationKeyForm({
 
   return (
     <BaseDialog
-      title={isEdit ? "Add translation" : "Add key"}
+      title={isEdit ? "Add translation" : "Add Translation Key"}
       showCloseButton
       open={isModalOpen}
       onOpenChange={handleOpenChange}
       contentClassName="sm:max-w-5xl"
       triggerButton={
-        isEdit ? undefined : hasNoFiles ? (
+        isEdit || isControlled ? undefined : hasNoFiles ? (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger
                 render={
                   <span className="inline-block">
                     <BaseButton
-                      label="Add key"
+                      label="Add Translation Key"
                       size="lg"
                       icon={<Plus />}
                       isDisabled
@@ -312,7 +323,7 @@ export function TranslationKeyForm({
             </Tooltip>
           </TooltipProvider>
         ) : (
-          <BaseButton label="Add key" size="lg" icon={<Plus />} />
+          <BaseButton label="Add Translation Key" size="lg" icon={<Plus />} />
         )
       }
       actionButton={

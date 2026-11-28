@@ -25,3 +25,9 @@ export type BaseTableRow = {
   onClick?: () => void;
   className?: string;
 };
+
+export type BaseTablePaginationProps = {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+};

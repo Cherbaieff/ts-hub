@@ -1,10 +1,11 @@
 import {
+  getTranslationFileKeysControllerFindAllQueryKey,
   getTranslationKeysControllerFindOneQueryKey,
   useTranslationValuesControllerUpdate,
 } from "@/api/generated/endpoints";
 import { useQueryClient } from "@tanstack/react-query";
 
-export const useUpdateTranslationValue = () => {
+export const useUpdateTranslationValue = (translationFileId: number) => {
   const queryClient = useQueryClient();
 
   return useTranslationValuesControllerUpdate({
@@ -14,6 +15,10 @@ export const useUpdateTranslationValue = () => {
           queryKey: getTranslationKeysControllerFindOneQueryKey(
             variables.translationKeyId,
           ),
+        });
+        queryClient.invalidateQueries({
+          queryKey:
+            getTranslationFileKeysControllerFindAllQueryKey(translationFileId),
         });
       },
     },
