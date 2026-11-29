@@ -8,6 +8,7 @@ type BaseCheckboxProps = {
   label?: string;
   id?: string;
   className?: string;
+  isDisabled?: boolean;
 };
 
 export function BaseCheckbox({
@@ -16,12 +17,21 @@ export function BaseCheckbox({
   label,
   id,
   className,
+  isDisabled = false,
 }: BaseCheckboxProps) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <Checkbox id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      <Checkbox
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={isDisabled}
+      />
       {label && (
-        <Label htmlFor={id} className="font-normal">
+        <Label
+          htmlFor={id}
+          className={cn("font-normal", isDisabled && "opacity-50")}
+        >
           {label}
         </Label>
       )}

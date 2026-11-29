@@ -41,7 +41,7 @@ export function BaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {triggerButton && <DialogTrigger render={triggerButton}></DialogTrigger>}
       <DialogContent
-        className={cn("sm:max-w-lg px-4 py-6", contentClassName)}
+        className={cn("sm:max-w-lg px-4 pt-8", contentClassName)}
         showCloseButton={showCloseButton}
         initialFocus={initialFocus}
       >
@@ -50,7 +50,7 @@ export function BaseDialog({
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {children}
-        <DialogFooter>
+        <DialogFooter className="py-5">
           {cancelButton && (
             <DialogClose
               onMouseDown={(event) => event.preventDefault()}

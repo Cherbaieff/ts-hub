@@ -14,7 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { getLocaleLabel } from "@/lib/locales";
-import { getTranslationText } from "../../helpers/table-translation-keys-config";
+import { getTranslationText } from "../../../helpers/table-translation-keys-config";
 
 type TranslationRowActionsProps = {
   projectSlug: string;

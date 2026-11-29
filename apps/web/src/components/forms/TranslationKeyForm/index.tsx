@@ -374,6 +374,7 @@ export function TranslationKeyForm({
                     name="sameAsEnglish"
                     control={control}
                     label="Key path is the same as English text"
+                    isDisabled={!watchedFileId}
                   />
                   <KeyPathHelpTooltip />
                 </div>
@@ -398,7 +399,7 @@ export function TranslationKeyForm({
               <BaseFormRichTextField
                 name="englishText"
                 control={control}
-                editable={!isEdit}
+                editable={!isEdit && Boolean(watchedFileId)}
               />
             </Card>
 
@@ -418,6 +419,7 @@ export function TranslationKeyForm({
                 name="translationText"
                 control={control}
                 dir={translationDir}
+                editable={isEdit || Boolean(watchedFileId)}
                 placeholder="Leave empty — the key will have English only"
               />
             </Card>

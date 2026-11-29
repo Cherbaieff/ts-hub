@@ -8,13 +8,20 @@ import {
 type BaseDropdownMenuProps = {
   trigger: ReactElement;
   children: ReactNode;
+  contentClassName?: string;
 };
 
-export function BaseDropdownMenu({ trigger, children }: BaseDropdownMenuProps) {
+export function BaseDropdownMenu({
+  trigger,
+  children,
+  contentClassName,
+}: BaseDropdownMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent>{children}</DropdownMenuContent>
+      <DropdownMenuContent className={contentClassName}>
+        {children}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }

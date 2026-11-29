@@ -78,6 +78,10 @@ export function RichTextField({
     }
   }, [value, editor]);
 
+  useEffect(() => {
+    editor?.setEditable(editable);
+  }, [editable, editor]);
+
   if (!editor) return null;
 
   const handleSetLink = () => {
@@ -141,8 +145,9 @@ export function RichTextField({
       <div
         className={cn(
           "rounded-lg border border-input bg-transparent transition-colors",
-          editable &&
-            "focus-within:border-editor-focus focus-within:ring-3 focus-within:ring-editor-focus/30",
+          editable
+            ? "focus-within:border-editor-focus focus-within:ring-3 focus-within:ring-editor-focus/30"
+            : "cursor-not-allowed bg-input/50 opacity-50",
         )}
       >
         {editable && (

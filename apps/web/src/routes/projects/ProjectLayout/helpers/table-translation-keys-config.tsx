@@ -39,10 +39,18 @@ const renderLanguageColumnHeader = (
         <ChevronDown className="size-3.5" />
       </Button>
     }
+    contentClassName="min-w-44"
   >
     {SELECTABLE_TRANSLATION_LOCALES.map((locale) => (
-      <DropdownMenuItem key={locale} onClick={() => onLocaleChange(locale)}>
+      <DropdownMenuItem
+        key={locale}
+        onClick={() => onLocaleChange(locale)}
+        className="relative py-2 pr-8 pl-2.5"
+      >
         {getLocaleLabel(locale)}
+        {locale === selectedLocale && (
+          <Check className="absolute right-2 size-4" />
+        )}
       </DropdownMenuItem>
     ))}
   </BaseDropdownMenu>

@@ -11,6 +11,7 @@ type BaseFormCheckboxProps<T extends FieldValues> = {
   name: Path<T>;
   label: string;
   control: Control<T>;
+  isDisabled?: boolean;
 };
 
 export function BaseFormCheckbox<T extends FieldValues>({
@@ -18,6 +19,7 @@ export function BaseFormCheckbox<T extends FieldValues>({
   control,
   className,
   label,
+  isDisabled = false,
 }: BaseFormCheckboxProps<T>) {
   return (
     <Controller
@@ -30,6 +32,7 @@ export function BaseFormCheckbox<T extends FieldValues>({
           checked={Boolean(field.value)}
           onCheckedChange={field.onChange}
           label={label}
+          isDisabled={isDisabled}
         />
       )}
     />

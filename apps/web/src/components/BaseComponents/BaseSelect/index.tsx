@@ -45,8 +45,10 @@ export function BaseSelect({
       >
         <SelectValue placeholder={placeholder}>
           {(selected: string | null) =>
-            options.find((option) => option.value === selected)?.label ??
-            selected
+            selected == null
+              ? placeholder
+              : (options.find((option) => option.value === selected)?.label ??
+                selected)
           }
         </SelectValue>
       </SelectTrigger>

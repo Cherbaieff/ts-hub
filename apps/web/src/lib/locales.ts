@@ -36,3 +36,11 @@ export const resolveSelectedLocale = (
   )
     ? (value as TranslationValueResponseDtoLocale)
     : SELECTABLE_TRANSLATION_LOCALES[0];
+
+export const resolveJsonPreviewLocale = (
+  value: string | null,
+): TranslationValueResponseDtoLocale =>
+  value &&
+  ALL_TRANSLATION_LOCALES.includes(value as TranslationValueResponseDtoLocale)
+    ? (value as TranslationValueResponseDtoLocale)
+    : TranslationValueResponseDtoLocale["en-US"];
