@@ -10,6 +10,7 @@ import { ProjectsService } from './projects/projects.service';
 import { TranslationFilesModule } from './translation-files/translation-files.module';
 import { TranslationKeysModule } from './translation-keys/translation-key.module';
 import { TranslationValuesModule } from './translation-values/translation-values.module';
+import { TranslationJsonModule } from './translation-json/translation-json.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { TranslationValuesModule } from './translation-values/translation-values
     TranslationFilesModule,
     TranslationKeysModule,
     TranslationValuesModule,
+    TranslationJsonModule,
   ],
   controllers: [AppController],
   providers: [AppService, ProjectsService],

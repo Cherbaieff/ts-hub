@@ -8,5 +8,6 @@ import { ProjectsModule } from 'src/projects/projects.module';
   imports: [PrismaModule, ProjectsModule],
   controllers: [TranslationFilesController],
   providers: [TranslationFilesService],
+  exports: [TranslationFilesService],
 })
 export class TranslationFilesModule {}
