@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { NavLink, Outlet, useMatch, useParams } from "react-router-dom";
 import { Files, Globe } from "lucide-react";
 import { useProject } from "@/api/hooks/projects";
@@ -20,9 +20,22 @@ export function ProjectLayout() {
     ? PROJECTS_TAB_CONFIG.FILES
     : PROJECTS_TAB_CONFIG.TRANSLATIONS;
 
+  const [lastSelectedFileId, setLastSelectedFileId] = useState<string | null>(
+    null,
+  );
+
   const outletContext = useMemo<ProjectOutletContext | null>(
-    () => (project ? { project, files, isFilesLoading } : null),
-    [project, files, isFilesLoading],
+    () =>
+      project
+        ? {
+            project,
+            files,
+            isFilesLoading,
+            lastSelectedFileId,
+            setLastSelectedFileId,
+          }
+        : null,
+    [project, files, isFilesLoading, lastSelectedFileId],
   );
 
   if (isLoading) {

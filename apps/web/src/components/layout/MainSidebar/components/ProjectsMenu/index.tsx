@@ -62,17 +62,24 @@ export function ProjectsMenu({
                     <SidebarMenuSkeleton showIcon />
                   </SidebarMenuSubItem>
                 ))
-              : projects.map((project) => (
-                  <SidebarMenuSubItem key={project.id}>
-                    <SidebarMenuSubButton
-                      isActive={pathname === `/projects/${project.slug}`}
-                      render={<NavLink to={`/projects/${project.slug}`} />}
-                    >
-                      <Folder className="lucide" size={12} />
-                      {project.name}
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                ))}
+              : projects.map((project) => {
+                  const projectPath = `/projects/${project.slug}`;
+                  const isProjectActive =
+                    pathname === projectPath ||
+                    pathname.startsWith(`${projectPath}/`);
+
+                  return (
+                    <SidebarMenuSubItem key={project.id}>
+                      <SidebarMenuSubButton
+                        isActive={isProjectActive}
+                        render={<NavLink to={projectPath} />}
+                      >
+                        <Folder className="lucide" size={12} />
+                        {project.name}
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  );
+                })}
           </SidebarMenuSub>
         </CollapsibleContent>
       </Collapsible>

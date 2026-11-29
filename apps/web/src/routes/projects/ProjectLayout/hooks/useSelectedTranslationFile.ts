@@ -5,6 +5,8 @@ import type { BaseSelectOption } from "@/components/BaseComponents/BaseSelect";
 
 export const useSelectedTranslationFile = (
   files: TranslationFileResponseDto[] | undefined,
+  lastSelectedFileId: string | null,
+  setLastSelectedFileId: (fileId: string | null) => void,
 ) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedFileId = searchParams.get("file");
@@ -20,9 +22,22 @@ export const useSelectedTranslationFile = (
     const isSelectedFileValid = files.some(
       (file) => String(file.id) === selectedFileId,
     );
-    if (isSelectedFileValid) return;
+    if (isSelectedFileValid) {
+      if (selectedFileId !== lastSelectedFileId) {
+        setLastSelectedFileId(selectedFileId);
+      }
+      return;
+    }
 
-    const nextFileId = files.length ? String(files[0].id) : null;
+    const isRememberedFileValid = files.some(
+      (file) => String(file.id) === lastSelectedFileId,
+    );
+    const nextFileId = isRememberedFileValid
+      ? lastSelectedFileId
+      : files.length
+        ? String(files[0].id)
+        : null;
+
     if (nextFileId === selectedFileId) return;
 
     setSearchParams(
@@ -38,9 +53,16 @@ export const useSelectedTranslationFile = (
       },
       { replace: true },
     );
-  }, [files, selectedFileId, setSearchParams]);
+  }, [
+    files,
+    selectedFileId,
+    lastSelectedFileId,
+    setLastSelectedFileId,
+    setSearchParams,
+  ]);
 
   const handleFileChange = (fileId: string | null) => {
+    setLastSelectedFileId(fileId);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);

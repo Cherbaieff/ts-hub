@@ -122,7 +122,7 @@ export function TranslationFileForm({
       open={isModalOpen}
       onOpenChange={handleOpenChange}
       triggerButton={
-        isEdit ? undefined : (
+        isEdit || isControlled ? undefined : (
           <BaseButton
             label="Add Translation File"
             size="lg"

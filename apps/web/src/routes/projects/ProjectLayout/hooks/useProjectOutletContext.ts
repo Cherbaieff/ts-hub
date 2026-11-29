@@ -8,6 +8,8 @@ export type ProjectOutletContext = {
   project: ProjectResponseDto;
   files?: TranslationFileResponseDto[];
   isFilesLoading: boolean;
+  lastSelectedFileId: string | null;
+  setLastSelectedFileId: (fileId: string | null) => void;
 };
 
 export const useProjectOutletContext = () =>
