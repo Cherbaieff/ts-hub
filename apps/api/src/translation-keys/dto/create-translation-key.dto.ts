@@ -1,8 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayNotEmpty,
   IsArray,
+  IsBoolean,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Matches,
 } from 'class-validator';
@@ -33,4 +35,13 @@ export class CreateTranslationKeyDto {
   @IsNotEmpty()
   @IsString()
   text: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Set to true to proceed even though a similar (near-duplicate) key already exists in this file.',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  confirmSimilar?: boolean;
 }

@@ -8,6 +8,7 @@ import { parse } from "@/components/BaseComponents/RichTextField/serialization/p
 import { extractPlaceholderNames } from "@/components/BaseComponents/RichTextField/serialization/placeholders";
 
 type PreviewSectionProps = {
+  keyLabel?: string;
   englishText: string;
   translationText: string;
   translationLocale: string;
@@ -68,6 +69,7 @@ function renderNode(
 }
 
 export function PreviewSection({
+  keyLabel,
   englishText,
   translationText,
   translationLocale,
@@ -91,6 +93,15 @@ export function PreviewSection({
         text="Preview · updates as you type"
         className="mb-3 block"
       />
+
+      {keyLabel !== undefined && (
+        <div className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>Key:</span>
+          <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-foreground">
+            {keyLabel}
+          </code>
+        </div>
+      )}
 
       {placeholderNames.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-3">

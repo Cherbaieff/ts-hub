@@ -11,18 +11,21 @@ import { TranslationKeysService } from './translation-keys.service';
 import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import {
   ApiBadRequestResponse,
-  ApiConflictResponse,
   ApiCreatedResponse,
+  ApiExtraModels,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiResponse,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { TranslationKeyResponseDto } from './dto/translation-key-response.dto';
 import { FindTranslationKeysQueryDto } from './dto/find-translation-keys-query.dto';
 import { TranslationKeysListResponseDto } from './dto/translation-keys-list-response.dto';
+import { SimilarKeyExistsResponseDto } from './dto/similar-key-exists-response.dto';
 
 @ApiTags('Translation Keys')
 @ApiParam({
@@ -39,7 +42,9 @@ export class TranslationFileKeysController {
   @ApiOperation({
     summary: 'Create a translation key',
     description:
-      'Creates a new translation key in the specified translation file and automatically creates its English (en-US) translation.',
+      'Creates a new translation key in the specified translation file and automatically creates its English (en-US) translation. ' +
+      'If a near-duplicate key (same letters/digits, ignoring case and punctuation) already exists in this file, the request is ' +
+      'rejected with a 409 unless `confirmSimilar: true` is set in the request body.',
   })
   @ApiCreatedResponse({
     description:
@@ -52,9 +57,15 @@ export class TranslationFileKeysController {
   @ApiInternalServerErrorResponse({
     description: 'An internal server error occurred.',
   })
-  @ApiConflictResponse({
+  @ApiExtraModels(SimilarKeyExistsResponseDto)
+  @ApiResponse({
+    status: 409,
     description:
-      'A translation key with the same path already exists in this file.',
+      'Either a translation key with the exact same path already exists in this file, or a similar ' +
+      '(near-duplicate) key exists in this file and `confirmSimilar` was not set to `true`.',
+    schema: {
+      oneOf: [{ $ref: getSchemaPath(SimilarKeyExistsResponseDto) }],
+    },
   })
   @Post()
   create(

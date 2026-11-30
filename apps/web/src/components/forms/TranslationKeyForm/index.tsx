@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
+import { Plus, TriangleAlert } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 import {
@@ -9,7 +9,8 @@ import {
   createKeySchema,
   type TranslationKeyFormValues,
 } from "./schema";
-import { pathSegmentFromEnglishText } from "./pathFromText";
+import { normalizeKey } from "@/lib/normalize-key";
+import { toPlainText } from "@/components/BaseComponents/RichTextField/serialization/toPlainText";
 import { BaseForm } from "@/components/BaseComponents/BaseForm";
 import { BaseFormSection } from "@/components/BaseComponents/BaseForm/BaseFormSection";
 import { BaseFormInput } from "@/components/BaseComponents/BaseForm/BaseFormInput";
@@ -35,10 +36,15 @@ import {
   useCreateTranslationValue,
   useUpdateTranslationValue,
 } from "@/api/hooks/values";
-import type { TranslationKeyResponseDto } from "@/api/generated/models";
+import type {
+  SimilarKeyDto,
+  SimilarKeyExistsResponseDto,
+  TranslationKeyResponseDto,
+} from "@/api/generated/models";
 import { PreviewSection } from "./PreviewSection";
 import { ChecksSection } from "./ChecksSection";
 import { KeyPathHelpTooltip } from "./KeyPathHelpTooltip";
+import { SimilarKeysBlock } from "./SimilarKeysBlock";
 
 const TRANSLATION_LANGUAGE_OPTIONS: BaseFormSelectOption[] = [
   { value: "es-US", label: "Spanish (es-US)" },
@@ -57,6 +63,41 @@ const emptyValues: TranslationKeyFormValues = {
 function getStatus(error: unknown): number | undefined {
   return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
+
+function computeKeyPathSegments(values: {
+  sameAsEnglish: boolean;
+  englishText: string;
+  keyPath?: string;
+}): string[] {
+  if (values.sameAsEnglish) {
+    const text = toPlainText(values.englishText ?? "").trim();
+    return text.length > 0 ? [text] : [];
+  }
+
+  return (values.keyPath ?? "")
+    .split(".")
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+}
+
+function extractSimilarKeys(error: unknown): SimilarKeyDto[] | null {
+  if (!axios.isAxiosError(error)) return null;
+
+  const data = error.response?.data as
+    | Partial<SimilarKeyExistsResponseDto>
+    | undefined;
+
+  if (data?.code !== "SIMILAR_KEY_EXISTS") return null;
+
+  return data.similar ?? [];
+}
+
+type PendingKeyCreation = {
+  translationFileId: number;
+  path: string[];
+  text: string;
+  formData: TranslationKeyFormValues;
+};
 
 type TranslationKeyFormProps = {
   slug: string;
@@ -80,6 +121,9 @@ export function TranslationKeyForm({
   const isModalOpen = isControlled ? open : internalOpen;
 
   const [createdKeyId, setCreatedKeyId] = useState<number | null>(null);
+  const [similarKeys, setSimilarKeys] = useState<SimilarKeyDto[] | null>(null);
+  const [pendingKeyCreation, setPendingKeyCreation] =
+    useState<PendingKeyCreation | null>(null);
 
   const { data: files } = useTranslationFiles(slug);
   const file = editKey
@@ -100,6 +144,7 @@ export function TranslationKeyForm({
   });
 
   const sameAsEnglish = useWatch({ control, name: "sameAsEnglish" });
+  const keyPath = useWatch({ control, name: "keyPath" }) ?? "";
   const translationLocale = useWatch({ control, name: "translationLocale" });
   const translationDir = translationLocale === "ar-SA" ? "rtl" : "ltr";
   const englishText = useWatch({ control, name: "englishText" });
@@ -112,6 +157,8 @@ export function TranslationKeyForm({
   useEffect(() => {
     if (!isModalOpen) return;
     setCreatedKeyId(null);
+    setSimilarKeys(null);
+    setPendingKeyCreation(null);
 
     if (editKey) {
       const englishValue = editKey.translationValues.find(
@@ -145,7 +192,8 @@ export function TranslationKeyForm({
     [isControlled, onOpenChange],
   );
 
-  const { mutateAsync: createKey } = useCreateTranslationKey();
+  const { mutateAsync: createKey, isPending: isCreatingKey } =
+    useCreateTranslationKey();
   const { mutateAsync: createValue } = useCreateTranslationValue(relevantFileId);
   const { mutateAsync: updateValue } = useUpdateTranslationValue(relevantFileId);
 
@@ -200,6 +248,77 @@ export function TranslationKeyForm({
     [setError],
   );
 
+  const finishAfterKeyCreated = useCallback(
+    async (keyId: number, formData: TranslationKeyFormValues) => {
+      if ((formData.translationText ?? "").trim().length > 0) {
+        try {
+          await createValue({
+            translationKeyId: keyId,
+            data: {
+              text: formData.translationText ?? "",
+              locale: formData.translationLocale,
+            },
+          });
+        } catch (error) {
+          applyValueError(error);
+          return;
+        }
+      }
+
+      handleOpenChange(false);
+    },
+    [createValue, applyValueError, handleOpenChange],
+  );
+
+  const attemptCreateKey = useCallback(
+    async (
+      translationFileId: number,
+      path: string[],
+      text: string,
+      formData: TranslationKeyFormValues,
+      confirmSimilar?: boolean,
+    ) => {
+      try {
+        const created = await createKey({
+          translationFileId,
+          data: confirmSimilar ? { path, text, confirmSimilar } : { path, text },
+        });
+        setCreatedKeyId(created.id);
+        setSimilarKeys(null);
+        setPendingKeyCreation(null);
+        await finishAfterKeyCreated(created.id, formData);
+      } catch (error) {
+        const similar = extractSimilarKeys(error);
+
+        if (similar) {
+          setPendingKeyCreation({ translationFileId, path, text, formData });
+          setSimilarKeys(similar);
+          return;
+        }
+
+        applyKeyCreationError(error);
+      }
+    },
+    [createKey, finishAfterKeyCreated, applyKeyCreationError],
+  );
+
+  const handleConfirmSimilar = useCallback(() => {
+    if (!pendingKeyCreation) return;
+
+    void attemptCreateKey(
+      pendingKeyCreation.translationFileId,
+      pendingKeyCreation.path,
+      pendingKeyCreation.text,
+      pendingKeyCreation.formData,
+      true,
+    );
+  }, [attemptCreateKey, pendingKeyCreation]);
+
+  const handleCancelSimilar = useCallback(() => {
+    setSimilarKeys(null);
+    setPendingKeyCreation(null);
+  }, []);
+
   const onSubmit = useCallback(
     async (data: TranslationKeyFormValues) => {
       if (isEdit && editKey) {
@@ -232,55 +351,33 @@ export function TranslationKeyForm({
         return;
       }
 
-      let keyId = createdKeyId;
-
-      if (keyId === null) {
-        const path = data.sameAsEnglish
-          ? [pathSegmentFromEnglishText(data.englishText)]
-          : (data.keyPath ?? "")
-              .split(".")
-              .map((segment) => segment.trim())
-              .filter(Boolean);
-
-        try {
-          const created = await createKey({
-            translationFileId: Number(data.translationFileId),
-            data: { path, text: data.englishText },
-          });
-          keyId = created.id;
-          setCreatedKeyId(created.id);
-        } catch (error) {
-          applyKeyCreationError(error);
-          return;
-        }
+      if (createdKeyId !== null) {
+        await finishAfterKeyCreated(createdKeyId, data);
+        return;
       }
 
-      if ((data.translationText ?? "").trim().length > 0) {
-        try {
-          await createValue({
-            translationKeyId: keyId,
-            data: {
-              text: data.translationText ?? "",
-              locale: data.translationLocale,
-            },
-          });
-        } catch (error) {
-          applyValueError(error);
-          return;
-        }
-      }
+      const path = computeKeyPathSegments({
+        sameAsEnglish: data.sameAsEnglish,
+        englishText: data.englishText,
+        keyPath: data.keyPath,
+      });
 
-      handleOpenChange(false);
+      await attemptCreateKey(
+        Number(data.translationFileId),
+        path,
+        data.englishText,
+        data,
+      );
     },
     [
       isEdit,
       editKey,
       createdKeyId,
-      createKey,
-      createValue,
       updateValue,
-      applyKeyCreationError,
+      createValue,
       applyValueError,
+      attemptCreateKey,
+      finishAfterKeyCreated,
       handleOpenChange,
     ],
   );
@@ -292,6 +389,23 @@ export function TranslationKeyForm({
     })) ?? [];
 
   const hasNoFiles = !isEdit && (files?.length ?? 0) === 0;
+
+  const englishPlainText = toPlainText(englishText ?? "").trim();
+  const trimmedKeyPath = keyPath.trim();
+  const keyLooksLikeValue =
+    !sameAsEnglish &&
+    trimmedKeyPath.length > 0 &&
+    englishPlainText.length > 0 &&
+    trimmedKeyPath !== englishPlainText &&
+    normalizeKey(trimmedKeyPath) === normalizeKey(englishPlainText);
+
+  const previewPathSegments = computeKeyPathSegments({
+    sameAsEnglish,
+    englishText: englishText ?? "",
+    keyPath,
+  });
+  const previewKeyLabel =
+    previewPathSegments.length > 0 ? previewPathSegments.join(" › ") : "—";
 
   return (
     <BaseDialog
@@ -332,12 +446,20 @@ export function TranslationKeyForm({
           type="submit"
           form="translation-key-form"
           size="lg"
-          isDisabled={!isValid}
+          isDisabled={!isValid || Boolean(similarKeys)}
         />
       }
       cancelButton={<BaseButton label="Cancel" size="lg" variant="secondary" />}
     >
       <BaseForm id="translation-key-form" onSubmit={handleSubmit(onSubmit)}>
+        {similarKeys ? (
+          <SimilarKeysBlock
+            similarKeys={similarKeys}
+            onCancel={handleCancelSimilar}
+            onConfirm={handleConfirmSimilar}
+            isConfirming={isCreatingKey}
+          />
+        ) : (
         <BaseFormSection>
           {isEdit ? (
             <div className="flex items-center gap-6 text-sm">
@@ -387,6 +509,16 @@ export function TranslationKeyForm({
                     inputProps={{ placeholder: "dashboard.resources.reached" }}
                   />
                 )}
+
+                {keyLooksLikeValue && (
+                  <div className="flex max-w-80 items-start gap-2 text-sm text-amber-500">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      Key differs from the text only in spelling. Make sure
+                      your code uses exactly this key
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -427,6 +559,7 @@ export function TranslationKeyForm({
 
           <div className="grid grid-cols-2 gap-8">
             <PreviewSection
+              keyLabel={isEdit ? undefined : previewKeyLabel}
               englishText={englishText}
               translationText={translationText}
               translationLocale={translationLocale}
@@ -437,6 +570,7 @@ export function TranslationKeyForm({
             />
           </div>
         </BaseFormSection>
+        )}
       </BaseForm>
     </BaseDialog>
   );

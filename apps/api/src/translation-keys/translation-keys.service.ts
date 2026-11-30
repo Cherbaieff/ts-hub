@@ -9,6 +9,7 @@ import { CreateTranslationKeyDto } from './dto/create-translation-key.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { FindTranslationKeysQueryDto } from './dto/find-translation-keys-query.dto';
 import { UpdateTranslationKeyDto } from './dto/update-translation-key.dto';
+import { normalizePathKey } from './keys/normalize-key';
 
 @Injectable()
 export class TranslationKeysService {
@@ -80,6 +81,31 @@ export class TranslationKeysService {
     }
 
     const pathKey = JSON.stringify(createTranslationKeyDto.path);
+
+    if (!createTranslationKeyDto.confirmSimilar) {
+      const normalizedTarget = normalizePathKey(createTranslationKeyDto.path);
+
+      const existingKeysInFile =
+        await this.prismaService.translationKey.findMany({
+          where: { translationFileId, deletedAt: null },
+          select: { id: true, path: true, pathKey: true },
+        });
+
+      const similarKeys = existingKeysInFile.filter(
+        (existingKey) =>
+          existingKey.pathKey !== pathKey &&
+          normalizePathKey(existingKey.path) === normalizedTarget,
+      );
+
+      if (similarKeys.length > 0) {
+        throw new ConflictException({
+          code: 'SIMILAR_KEY_EXISTS',
+          message:
+            'A similar translation key already exists in this file. Pass confirmSimilar: true to create it anyway.',
+          similar: similarKeys.map((key) => ({ id: key.id, path: key.path })),
+        });
+      }
+    }
 
     try {
       const createdTranslationKey =
