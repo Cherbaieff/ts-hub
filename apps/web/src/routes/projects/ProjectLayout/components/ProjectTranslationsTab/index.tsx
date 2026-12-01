@@ -4,11 +4,13 @@ import { BaseEmpty } from "@/components/BaseComponents/BaseEmpty";
 import { BaseSelect } from "@/components/BaseComponents/BaseSelect";
 import { BaseToggleGroup } from "@/components/BaseComponents/BaseToggleGroup";
 import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
+import { ImportNewFileForm } from "@/components/forms/ImportNewFileForm";
 import { useProjectOutletContext } from "../../hooks/useProjectOutletContext";
 import { useJsonPreviewLocale } from "../../hooks/useJsonPreviewLocale";
 import { useSelectedTranslationFile } from "../../hooks/useSelectedTranslationFile";
 import { useTranslationsViewMode } from "../../hooks/useTranslationsViewMode";
 import { ExportJsonButton } from "./ExportJsonButton";
+import { ImportFileMenuButton } from "./ImportFileMenuButton";
 import { ProjectTranslationJsonView } from "./ProjectTranslationJsonView";
 import { ProjectTranslationTableView } from "./ProjectTranslationTableView";
 
@@ -29,6 +31,7 @@ export function ProjectTranslationsTab() {
   const { view, setView } = useTranslationsViewMode();
   const { jsonLocale, handleJsonLocaleChange } = useJsonPreviewLocale();
   const [isCreateFileOpen, setIsCreateFileOpen] = useState(false);
+  const [isImportNewFileOpen, setIsImportNewFileOpen] = useState(false);
 
   const selectedFile = files?.find(
     (file) => String(file.id) === selectedFileId,
@@ -52,7 +55,7 @@ export function ProjectTranslationsTab() {
               label: "Import Translation File",
               variant: "secondary",
               icon: <Upload />,
-              isDisabled: true,
+              onClick: () => setIsImportNewFileOpen(true),
             },
           ]}
         />
@@ -61,6 +64,12 @@ export function ProjectTranslationsTab() {
           projectName={project.name}
           open={isCreateFileOpen}
           onOpenChange={setIsCreateFileOpen}
+        />
+        <ImportNewFileForm
+          slug={project.slug}
+          projectName={project.name}
+          open={isImportNewFileOpen}
+          onOpenChange={setIsImportNewFileOpen}
         />
       </>
     );
@@ -90,12 +99,18 @@ export function ProjectTranslationsTab() {
   );
 
   const exportButton = (
-    <ExportJsonButton
-      slug={project.slug}
-      namespace={selectedFile?.namespace}
-      locale={jsonLocale}
-      className="ml-auto"
-    />
+    <>
+      <ImportFileMenuButton
+        slug={project.slug}
+        projectName={project.name}
+        className="ml-auto"
+      />
+      <ExportJsonButton
+        slug={project.slug}
+        namespace={selectedFile?.namespace}
+        locale={jsonLocale}
+      />
+    </>
   );
 
   const viewProps = {

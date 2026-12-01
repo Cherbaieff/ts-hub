@@ -10,6 +10,7 @@ import {
   type TranslationKeyFormValues,
 } from "./schema";
 import { normalizeKey } from "@/lib/normalize-key";
+import { getAxiosErrorStatus } from "@/lib/get-axios-error-status";
 import { toPlainText } from "@/components/BaseComponents/RichTextField/serialization/toPlainText";
 import { BaseForm } from "@/components/BaseComponents/BaseForm";
 import { BaseFormSection } from "@/components/BaseComponents/BaseForm/BaseFormSection";
@@ -59,10 +60,6 @@ const emptyValues: TranslationKeyFormValues = {
   translationLocale: TRANSLATION_LANGUAGE_OPTIONS[0].value,
   translationText: "",
 };
-
-function getStatus(error: unknown): number | undefined {
-  return axios.isAxiosError(error) ? error.response?.status : undefined;
-}
 
 function computeKeyPathSegments(values: {
   sameAsEnglish: boolean;
@@ -199,7 +196,7 @@ export function TranslationKeyForm({
 
   const applyKeyCreationError = useCallback(
     (error: unknown) => {
-      const status = getStatus(error);
+      const status = getAxiosErrorStatus(error);
 
       if (status === 409) {
         setValue("sameAsEnglish", false);
@@ -225,7 +222,7 @@ export function TranslationKeyForm({
 
   const applyValueError = useCallback(
     (error: unknown) => {
-      const status = getStatus(error);
+      const status = getAxiosErrorStatus(error);
 
       if (status === 409) {
         setError("translationLocale", {
