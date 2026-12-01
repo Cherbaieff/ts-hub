@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Header,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseEnumPipe,
   Post,
@@ -15,17 +17,19 @@ import { LocaleCode } from 'src/common/types/locale';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
-  ApiCreatedResponse,
+  ApiExtraModels,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiPayloadTooLargeResponse,
   ApiQuery,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { ImportTranslationJsonDto } from './dto/import-translation-json.dto';
 import { TranslationJsonImportService } from './services/translation-json-import/translation-json-import.service';
 import { ImportNewFileResponseDto } from './dto/import-new-file-response.dto';
+import { ImportLanguageResponseDto } from './dto/import-language-response.dto';
 
 @ApiTags('Translation JSON')
 @Controller('projects/:slug/files')
@@ -40,9 +44,15 @@ export class TranslationJsonController {
     description:
       'Creates a new translation file or adds translations to an existing file depending on the import mode.',
   })
-  @ApiCreatedResponse({
-    description: 'New translation file imported successfully.',
-    type: ImportNewFileResponseDto,
+  @ApiExtraModels(ImportNewFileResponseDto, ImportLanguageResponseDto)
+  @ApiOkResponse({
+    description: 'JSON import result, depending on import mode.',
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(ImportNewFileResponseDto) },
+        { $ref: getSchemaPath(ImportLanguageResponseDto) },
+      ],
+    },
   })
   @ApiBadRequestResponse({
     description: 'Invalid locale, import mode, or translation JSON.',
@@ -56,6 +66,7 @@ export class TranslationJsonController {
   @ApiPayloadTooLargeResponse({
     description: 'Import JSON exceeds the allowed request size.',
   })
+  @HttpCode(HttpStatus.OK)
   @Post('import')
   async importTranslationJson(
     @Param('slug') slug: string,

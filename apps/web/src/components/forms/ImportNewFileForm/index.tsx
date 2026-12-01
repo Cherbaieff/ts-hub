@@ -11,13 +11,9 @@ import { BaseJsonCodeBlock } from "@/components/BaseComponents/BaseJsonCodeBlock
 import { countLeafStrings } from "@/components/BaseComponents/BaseJsonViewer/jsonStats";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/field";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useImportTranslationFile } from "@/api/hooks/translationJson";
+import type { ImportNewFileResponseDto } from "@/api/generated/models";
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -43,10 +39,9 @@ export function ImportNewFileForm({
   onOpenChange,
 }: ImportNewFileFormProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [parsedJson, setParsedJson] = useState<Record<
-    string,
-    unknown
-  > | null>(null);
+  const [parsedJson, setParsedJson] = useState<Record<string, unknown> | null>(
+    null,
+  );
   const [parseError, setParseError] = useState<string | null>(null);
   const [namespace, setNamespace] = useState("");
   const [namespaceError, setNamespaceError] = useState<string | null>(null);
@@ -82,13 +77,16 @@ export function ImportNewFileForm({
       try {
         parsed = JSON.parse(text);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Invalid JSON";
+        const message = error instanceof Error ? error.message : "Invalid JSON";
         setParseError(`Not valid JSON: ${message}`);
         return;
       }
 
-      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      if (
+        typeof parsed !== "object" ||
+        parsed === null ||
+        Array.isArray(parsed)
+      ) {
         setParseError(
           "Expected a JSON object, not an array or a primitive value.",
         );
@@ -119,7 +117,7 @@ export function ImportNewFileForm({
     if (!parsedJson || !canSubmit) return;
 
     try {
-      const response = await importFile({
+      const response = (await importFile({
         slug,
         data: {
           mode: "new-file",
@@ -127,7 +125,7 @@ export function ImportNewFileForm({
           locale: "en-US",
           translations: parsedJson,
         },
-      });
+      })) as ImportNewFileResponseDto;
 
       toast.success(
         `Imported ${response.keysCreated.toLocaleString()} keys into ${trimmedNamespace}.json`,
@@ -153,10 +151,8 @@ export function ImportNewFileForm({
       description={
         <>
           Project{" "}
-          <span className="font-semibold text-foreground">
-            {projectName}
-          </span>{" "}
-          · creates a new file with English keys and values
+          <span className="font-semibold text-foreground">{projectName}</span> ·
+          creates a new file with English keys and values
         </>
       }
       showCloseButton
@@ -176,9 +172,7 @@ export function ImportNewFileForm({
           onClick={handleSubmit}
         />
       }
-      cancelButton={
-        <BaseButton label="Cancel" size="lg" variant="secondary" />
-      }
+      cancelButton={<BaseButton label="Cancel" size="lg" variant="secondary" />}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">

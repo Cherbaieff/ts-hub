@@ -3,23 +3,25 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
-  NotImplementedException,
 } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { LocaleCode } from 'src/common/types/locale';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ProjectsService } from 'src/projects/projects.service';
+import { TranslationFilesService } from 'src/translation-files/translation-files.service';
 import {
   ImportMode,
   ImportTranslationJsonDto,
 } from 'src/translation-json/dto/import-translation-json.dto';
 import { flattenTranslationJson } from 'src/translation-json/utils/flatten-translations-json';
+import { matchTranslationKeys } from 'src/translation-json/utils/match-translation-keys';
 
 @Injectable()
 export class TranslationJsonImportService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly projectSerivce: ProjectsService,
+    private readonly translationFileService: TranslationFilesService,
   ) {}
 
   private async importNewFile(
@@ -115,7 +117,111 @@ export class TranslationJsonImportService {
     }
   }
 
-  private async importLanguage() {}
+  private async importLanguage(
+    slug: string,
+    namespace: string,
+    translations: Record<string, unknown>,
+    locale: LocaleCode,
+    dryRun: boolean,
+  ) {
+    if (locale === LocaleCode.EN) {
+      throw new BadRequestException(
+        "The locale can't be en-US for add language imports.",
+      );
+    }
+
+    const existingFile = await this.translationFileService.findOne(
+      slug,
+      namespace,
+    );
+
+    const existingLocale = await this.prismaService.locale.findUnique({
+      where: { code: locale },
+    });
+
+    if (!existingLocale) {
+      throw new InternalServerErrorException(
+        'Supported locale is not configured in the database.',
+      );
+    }
+
+    const existingKeys = await this.prismaService.translationKey.findMany({
+      where: {
+        translationFileId: existingFile.id,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        pathKey: true,
+      },
+    });
+
+    const importedTranslations = flattenTranslationJson(translations);
+
+    const { matchedTranslations, unknownKeys } = matchTranslationKeys(
+      importedTranslations,
+      existingKeys,
+    );
+
+    const existingValues = await this.prismaService.translationValue.findMany({
+      where: {
+        localeId: existingLocale.id,
+        translationKeyId: {
+          in: matchedTranslations.map(
+            (translation) => translation.translationKeyId,
+          ),
+        },
+      },
+      select: {
+        translationKeyId: true,
+      },
+    });
+
+    const existingValueIds = new Set(
+      existingValues.map((value) => value.translationKeyId),
+    );
+
+    const translationsToCreate = matchedTranslations.filter(
+      (translation) => !existingValueIds.has(translation.translationKeyId),
+    );
+
+    const importResult = {
+      matched: matchedTranslations.length,
+      created: 0,
+      skippedExisting: matchedTranslations.length - translationsToCreate.length,
+      unknownKeys: unknownKeys.slice(0, 50),
+      unknownTotal: unknownKeys.length,
+    };
+
+    if (dryRun) {
+      return {
+        ...importResult,
+        wouldCreate: translationsToCreate.length,
+      };
+    }
+
+    if (translationsToCreate.length === 0) {
+      return importResult;
+    }
+
+    const translationValuesData = translationsToCreate.map((translation) => ({
+      translationKeyId: translation.translationKeyId,
+      localeId: existingLocale.id,
+      text: translation.text,
+    }));
+
+    const result = await this.prismaService.$transaction(async (tx) => {
+      return tx.translationValue.createMany({
+        data: translationValuesData,
+        skipDuplicates: true,
+      });
+    });
+
+    return {
+      ...importResult,
+      created: result.count,
+    };
+  }
 
   async importTranslationJson(
     slug: string,
@@ -133,8 +239,12 @@ export class TranslationJsonImportService {
         !!dryRun,
       );
     } else if (mode === ImportMode.ADD_LANGUAGE) {
-      throw new NotImplementedException(
-        'Add language import is not implemented yet.',
+      return this.importLanguage(
+        slug,
+        namespace,
+        translations,
+        locale,
+        !!dryRun,
       );
     }
   }

@@ -103,6 +103,7 @@ export function ProjectTranslationsTab() {
       <ImportFileMenuButton
         slug={project.slug}
         projectName={project.name}
+        defaultNamespace={selectedFile?.namespace}
         className="ml-auto"
       />
       <ExportJsonButton
