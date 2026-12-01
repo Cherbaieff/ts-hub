@@ -1,9 +1,11 @@
 import {
+  Body,
   Controller,
   Get,
   Header,
   Param,
   ParseEnumPipe,
+  Post,
   Query,
   Res,
 } from '@nestjs/common';
@@ -12,19 +14,58 @@ import { TranslationJsonExportService } from './services/translation-json-export
 import { LocaleCode } from 'src/common/types/locale';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiPayloadTooLargeResponse,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { ImportTranslationJsonDto } from './dto/import-translation-json.dto';
+import { TranslationJsonImportService } from './services/translation-json-import/translation-json-import.service';
+import { ImportNewFileResponseDto } from './dto/import-new-file-response.dto';
 
 @ApiTags('Translation JSON')
-@Controller('projects/:slug/files/:namespace')
+@Controller('projects/:slug/files')
 export class TranslationJsonController {
   constructor(
     private readonly translationJsonExportService: TranslationJsonExportService,
+    private readonly tranlsationJsonImportService: TranslationJsonImportService,
   ) {}
+
+  @ApiOperation({
+    summary: 'Import translations from JSON',
+    description:
+      'Creates a new translation file or adds translations to an existing file depending on the import mode.',
+  })
+  @ApiCreatedResponse({
+    description: 'New translation file imported successfully.',
+    type: ImportNewFileResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid locale, import mode, or translation JSON.',
+  })
+  @ApiConflictResponse({
+    description: 'Translation file namespace already exists in this project.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Project or translation file not found.',
+  })
+  @ApiPayloadTooLargeResponse({
+    description: 'Import JSON exceeds the allowed request size.',
+  })
+  @Post('import')
+  async importTranslationJson(
+    @Param('slug') slug: string,
+    @Body() importTranslationJsonDto: ImportTranslationJsonDto,
+  ) {
+    return this.tranlsationJsonImportService.importTranslationJson(
+      slug,
+      importTranslationJsonDto,
+    );
+  }
 
   @ApiOperation({
     summary: 'Preview translation file as JSON',
@@ -53,7 +94,7 @@ export class TranslationJsonController {
     enum: LocaleCode,
     required: true,
   })
-  @Get('preview')
+  @Get(':namespace/preview')
   async previewTranslationJson(
     @Param('slug') slug: string,
     @Param('namespace') namespace: string,
@@ -103,7 +144,7 @@ export class TranslationJsonController {
     enum: LocaleCode,
     required: true,
   })
-  @Get('export')
+  @Get(':namespace/export')
   @Header('Content-Type', 'application/json; charset=utf-8')
   async exportTranslationJson(
     @Param('slug') slug: string,
