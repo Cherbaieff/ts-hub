@@ -19,13 +19,15 @@ model Project {
 }
 
 model TranslationFile {
-  id              Int              @id @default(autoincrement())
-  namespace       String
-  projectId       Int
-  project         Project          @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  translationKeys TranslationKey[]
+  id                    Int                    @id @default(autoincrement())
+  namespace             String
+  projectId             Int
+  project               Project                @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  translationKeys       TranslationKey[]
+  publishedTranslations PublishedTranslation[]
+  publishedAt           DateTime?
 
   @@unique([projectId, namespace])
 }
@@ -46,11 +48,12 @@ model TranslationKey {
 }
 
 model Locale {
-  id                Int                @id @default(autoincrement())
-  code              String             @unique
-  name              String
-  direction         LtrOrRtl
-  translationValues TranslationValue[]
+  id                    Int                    @id @default(autoincrement())
+  code                  String                 @unique
+  name                  String
+  direction             LtrOrRtl
+  translationValues     TranslationValue[]
+  publishedTranslations PublishedTranslation[]
 }
 
 enum LtrOrRtl {
@@ -69,4 +72,16 @@ model TranslationValue {
   updatedAt        DateTime       @updatedAt
 
   @@unique([translationKeyId, localeId])
+}
+
+model PublishedTranslation {
+  id                Int             @id @default(autoincrement())
+  translationFileId Int
+  translationFile   TranslationFile @relation(fields: [translationFileId], references: [id])
+  locale            Locale          @relation(fields: [localeId], references: [id])
+  localeId          Int
+  content           Json
+  publishedAt       DateTime        @default(now())
+
+  @@unique([translationFileId, localeId])
 }

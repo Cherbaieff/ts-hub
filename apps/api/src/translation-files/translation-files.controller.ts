@@ -77,7 +77,7 @@ export class TranslationFilesController {
     @Param('slug') slug: string,
     @Param('namespace') namespace: string,
   ) {
-    return this.translationFilesService.findOne(slug, namespace);
+    return this.translationFilesService.findOneWithStatus(slug, namespace);
   }
 
   @ApiOperation({
@@ -92,7 +92,7 @@ export class TranslationFilesController {
   @ApiNotFoundResponse({ description: 'Project not found' })
   @Get()
   async findAll(@Param('slug') slug: string) {
-    return this.translationFilesService.findAll(slug);
+    return this.translationFilesService.findAllWithStatus(slug);
   }
 
   @ApiOperation({

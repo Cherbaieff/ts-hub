@@ -4,6 +4,7 @@ import { ProjectsService } from 'src/projects/projects.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { PublicationStatus } from 'src/common/types/publication-status';
 
 describe('TranslationFilesService', () => {
   let service: TranslationFilesService;
@@ -15,6 +16,12 @@ describe('TranslationFilesService', () => {
       findUnique: jest.fn(),
       delete: jest.fn(),
       update: jest.fn(),
+    },
+    translationKey: {
+      findMany: jest.fn(),
+    },
+    publishedTranslation: {
+      findMany: jest.fn(),
     },
   };
 
@@ -293,6 +300,131 @@ describe('TranslationFilesService', () => {
           },
         },
       });
+    });
+  });
+
+  describe('findOneWithStatus', () => {
+    const existingProject = {
+      id: 2,
+      name: 'Test Two',
+      slug: 'test-two',
+      description: null,
+      createdAt: '2026-11-07T10:42:40.397Z',
+      updatedAt: '2026-11-07T14:06:25.400Z',
+    };
+
+    it('returns DRAFT without querying keys or snapshots when the file was never published', async () => {
+      const existingTranslationFile = {
+        id: 1,
+        namespace: 'test1',
+        publishedAt: null,
+      };
+      projectServiceMock.findOne.mockResolvedValue(existingProject);
+      prismaMock.translationFile.findUnique.mockResolvedValue(
+        existingTranslationFile,
+      );
+
+      const result = await service.findOneWithStatus(
+        existingProject.slug,
+        existingTranslationFile.namespace,
+      );
+
+      expect(result).toEqual({
+        ...existingTranslationFile,
+        publicationStatus: PublicationStatus.DRAFT,
+      });
+      expect(prismaMock.translationKey.findMany).not.toHaveBeenCalled();
+      expect(prismaMock.publishedTranslation.findMany).not.toHaveBeenCalled();
+    });
+
+    it('returns UNPUBLISHED_CHANGES when the draft differs from the published snapshot', async () => {
+      const existingTranslationFile = {
+        id: 1,
+        namespace: 'test1',
+        publishedAt: new Date('2026-12-01T00:00:00.000Z'),
+      };
+      projectServiceMock.findOne.mockResolvedValue(existingProject);
+      prismaMock.translationFile.findUnique.mockResolvedValue(
+        existingTranslationFile,
+      );
+      prismaMock.translationKey.findMany.mockResolvedValue([
+        {
+          path: ['button', 'save'],
+          translationValues: [
+            { text: 'Save changes', locale: { code: 'en-US' } },
+          ],
+        },
+      ]);
+      prismaMock.publishedTranslation.findMany.mockResolvedValue([
+        { content: { button: { save: 'Save' } }, locale: { code: 'en-US' } },
+      ]);
+
+      const result = await service.findOneWithStatus(
+        existingProject.slug,
+        existingTranslationFile.namespace,
+      );
+
+      expect(result.publicationStatus).toBe(
+        PublicationStatus.UNPUBLISHED_CHANGES,
+      );
+    });
+  });
+
+  describe('findAllWithStatus', () => {
+    const existingProject = {
+      id: 2,
+      name: 'Test Two',
+      slug: 'test-two',
+      description: null,
+      createdAt: '2026-11-07T10:42:40.397Z',
+      updatedAt: '2026-11-07T14:06:25.400Z',
+    };
+
+    it('computes publication status for every file with a single batch query', async () => {
+      const files = [
+        { id: 1, namespace: 'never-published', publishedAt: null },
+        {
+          id: 2,
+          namespace: 'in-sync',
+          publishedAt: new Date('2026-12-01T00:00:00.000Z'),
+        },
+      ];
+      projectServiceMock.findOne.mockResolvedValue(existingProject);
+      prismaMock.translationFile.findMany.mockResolvedValue(files);
+      prismaMock.translationKey.findMany.mockResolvedValue([
+        {
+          translationFileId: 2,
+          path: ['a'],
+          translationValues: [{ text: 'A', locale: { code: 'en-US' } }],
+        },
+      ]);
+      prismaMock.publishedTranslation.findMany.mockResolvedValue([
+        {
+          translationFileId: 2,
+          content: { a: 'A' },
+          locale: { code: 'en-US' },
+        },
+      ]);
+
+      const result = await service.findAllWithStatus(existingProject.slug);
+
+      expect(result).toEqual([
+        { ...files[0], publicationStatus: PublicationStatus.DRAFT },
+        { ...files[1], publicationStatus: PublicationStatus.PUBLISHED },
+      ]);
+      expect(prismaMock.translationKey.findMany).toHaveBeenCalledTimes(1);
+      expect(prismaMock.publishedTranslation.findMany).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns an empty array without extra queries when the project has no files', async () => {
+      projectServiceMock.findOne.mockResolvedValue(existingProject);
+      prismaMock.translationFile.findMany.mockResolvedValue([]);
+
+      const result = await service.findAllWithStatus(existingProject.slug);
+
+      expect(result).toEqual([]);
+      expect(prismaMock.translationKey.findMany).not.toHaveBeenCalled();
+      expect(prismaMock.publishedTranslation.findMany).not.toHaveBeenCalled();
     });
   });
 

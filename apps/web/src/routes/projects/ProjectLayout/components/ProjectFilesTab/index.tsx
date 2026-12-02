@@ -4,6 +4,7 @@ import { useDeleteTranslationFile } from "@/api/hooks/files";
 import { BaseTable } from "@/components/BaseComponents/BaseTable";
 import { BaseAlertDialog } from "@/components/BaseComponents/BaseAlertDialog";
 import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
+import { ImportAddLanguageForm } from "@/components/forms/ImportAddLanguageForm";
 import type { TranslationFileResponseDto } from "@/api/generated/models";
 import {
   buildFilesTableData,
@@ -13,7 +14,7 @@ import { useProjectOutletContext } from "../../hooks/useProjectOutletContext";
 import { ProjectFilesEmptyState } from "./ProjectFilesEmptyState";
 
 export function ProjectFilesTab() {
-  const { files, isFilesLoading } = useProjectOutletContext();
+  const { project, files, isFilesLoading } = useProjectOutletContext();
   const { project: slug = "" } = useParams<{ project: string }>();
   const {
     mutate: deleteFile,
@@ -22,6 +23,8 @@ export function ProjectFilesTab() {
   } = useDeleteTranslationFile();
 
   const [renameFile, setRenameFile] =
+    useState<TranslationFileResponseDto | null>(null);
+  const [addLanguageFile, setAddLanguageFile] =
     useState<TranslationFileResponseDto | null>(null);
   const [deleteTarget, setDeleteTarget] =
     useState<TranslationFileResponseDto | null>(null);
@@ -44,6 +47,8 @@ export function ProjectFilesTab() {
   }
 
   const rows = buildFilesTableData(files, {
+    slug,
+    onAddLanguage: (file) => setAddLanguageFile(file),
     onRename: (file) => setRenameFile(file),
     onDelete: (file) => setDeleteTarget(file),
     deletingNamespace,
@@ -66,6 +71,16 @@ export function ProjectFilesTab() {
           }}
         />
       )}
+
+      <ImportAddLanguageForm
+        slug={slug}
+        projectName={project?.name}
+        defaultNamespace={addLanguageFile?.namespace}
+        open={Boolean(addLanguageFile)}
+        onOpenChange={(open) => {
+          if (!open) setAddLanguageFile(null);
+        }}
+      />
 
       <BaseAlertDialog
         title="Delete translation file"

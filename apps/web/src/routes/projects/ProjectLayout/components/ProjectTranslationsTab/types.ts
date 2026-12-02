@@ -15,4 +15,5 @@ export type ProjectTranslationsViewProps = {
   fileSelect: ReactNode;
   viewToggle: ReactNode;
   exportButton: ReactNode;
+  fileStatusStrip: ReactNode;
 };

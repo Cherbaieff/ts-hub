@@ -18,6 +18,7 @@ export function ProjectTranslationJsonView({
   fileSelect,
   viewToggle,
   exportButton,
+  fileStatusStrip,
 }: ProjectTranslationsViewProps) {
   const {
     data: jsonPreview,
@@ -50,6 +51,7 @@ export function ProjectTranslationJsonView({
         {exportButton}
         {viewToggle}
       </div>
+      {fileStatusStrip}
       <BaseJsonViewer
         className="min-h-0 flex-1"
         data={jsonPreview as Record<string, unknown> | undefined}

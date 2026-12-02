@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Archive, ClipboardList, Link2, Pencil } from "lucide-react";
+import { Archive, ClipboardList, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import type { TranslationKeyResponseDto } from "@/api/generated/models";
 import { TranslationValueResponseDtoLocale } from "@/api/generated/models";
@@ -39,7 +39,18 @@ export function TranslationRowActions({
 }: TranslationRowActionsProps) {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const { mutate: archiveKey, isPending: isArchiving } =
-    useArchiveTranslationKey(translationKey.translationFileId);
+    useArchiveTranslationKey(translationKey.translationFileId, projectSlug);
+
+  const buildKeyLink = () => {
+    const url = new URL(
+      `/projects/${projectSlug}/translations`,
+      window.location.origin,
+    );
+    url.searchParams.set("file", String(translationKey.translationFileId));
+    url.searchParams.set("keyId", String(translationKey.id));
+
+    return url.toString();
+  };
 
   const handleCopyForTicket = async () => {
     const englishText = getTranslationText(
@@ -57,22 +68,11 @@ export function TranslationRowActions({
       `${getLocaleLabel(selectedLocale)}: ${
         selectedText ? toPlainText(selectedText) : "—"
       }`,
+      `Link: ${buildKeyLink()}`,
     ].join("\n");
 
     await navigator.clipboard.writeText(block);
     toast.success("Copied");
-  };
-
-  const handleCopyLink = async () => {
-    const url = new URL(
-      `/projects/${projectSlug}/translations`,
-      window.location.origin,
-    );
-    url.searchParams.set("file", String(translationKey.translationFileId));
-    url.searchParams.set("keyId", String(translationKey.id));
-
-    await navigator.clipboard.writeText(url.toString());
-    toast.success("Link copied");
   };
 
   const handleConfirmArchive = () => {
@@ -89,7 +89,6 @@ export function TranslationRowActions({
       icon: <ClipboardList />,
       onClick: handleCopyForTicket,
     },
-    { label: "Copy link", icon: <Link2 />, onClick: handleCopyLink },
     {
       label: "Archive",
       icon: <Archive />,

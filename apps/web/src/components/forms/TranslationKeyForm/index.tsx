@@ -190,9 +190,15 @@ export function TranslationKeyForm({
   );
 
   const { mutateAsync: createKey, isPending: isCreatingKey } =
-    useCreateTranslationKey();
-  const { mutateAsync: createValue } = useCreateTranslationValue(relevantFileId);
-  const { mutateAsync: updateValue } = useUpdateTranslationValue(relevantFileId);
+    useCreateTranslationKey(slug);
+  const { mutateAsync: createValue } = useCreateTranslationValue(
+    relevantFileId,
+    slug,
+  );
+  const { mutateAsync: updateValue } = useUpdateTranslationValue(
+    relevantFileId,
+    slug,
+  );
 
   const applyKeyCreationError = useCallback(
     (error: unknown) => {

@@ -59,6 +59,9 @@
     --color-success-border: var(--success-border);
     --color-success-foreground: var(--success-foreground);
     --color-success: var(--success);
+    --color-warning-border: var(--warning-border);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
     --color-json-placeholder: var(--json-placeholder);
     --color-json-key: var(--json-key);
     --color-json-string: var(--json-string);
@@ -124,6 +127,9 @@
     --success: rgb(17 32 26);
     --success-foreground: rgb(134 239 172);
     --success-border: rgb(31 77 54);
+    --warning: rgb(42 32 12);
+    --warning-foreground: rgb(252 211 77);
+    --warning-border: rgb(107 79 20);
     --json-placeholder: rgb(252 211 77);
     --json-key: rgb(196 181 253);
     --json-string: rgb(134 239 172);

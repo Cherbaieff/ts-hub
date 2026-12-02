@@ -1,4 +1,4 @@
-type TranslationEntry = {
+export type TranslationEntry = {
   path: string[];
   translationValues: { text: string }[];
 };
@@ -12,7 +12,7 @@ export function buildJsonExport(entries: TranslationEntry[]): JsonObject {
     (result, entry) => {
       const text = entry.translationValues[0]?.text;
 
-      if (!text || entry.path.length === 0) {
+      if (text === undefined || entry.path.length === 0) {
         return result;
       }
 

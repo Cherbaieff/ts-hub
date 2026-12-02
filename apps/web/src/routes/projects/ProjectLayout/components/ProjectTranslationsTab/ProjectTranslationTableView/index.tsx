@@ -24,6 +24,7 @@ export function ProjectTranslationTableView({
   fileSelect,
   viewToggle,
   exportButton,
+  fileStatusStrip,
 }: ProjectTranslationsViewProps) {
   const [searchParams] = useSearchParams();
 
@@ -105,6 +106,7 @@ export function ProjectTranslationTableView({
         {exportButton}
         {viewToggle}
       </div>
+      {fileStatusStrip}
       <BaseTable
         tableHeaderProps={{
           columns: getTranslationsTableColumns(

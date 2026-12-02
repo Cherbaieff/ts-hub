@@ -11,6 +11,7 @@ import { TranslationFilesModule } from './translation-files/translation-files.mo
 import { TranslationKeysModule } from './translation-keys/translation-key.module';
 import { TranslationValuesModule } from './translation-values/translation-values.module';
 import { TranslationJsonModule } from './translation-json/translation-json.module';
+import { PublicationModule } from './publication/publication.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { TranslationJsonModule } from './translation-json/translation-json.modul
     TranslationKeysModule,
     TranslationValuesModule,
     TranslationJsonModule,
+    PublicationModule,
   ],
   controllers: [AppController],
   providers: [AppService, ProjectsService],

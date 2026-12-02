@@ -8,6 +8,18 @@ import { ProjectsService } from 'src/projects/projects.service';
 import { CreateTranslationFileDto } from './dto/create-translation-file.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { UpdateTranslationFileDto } from './dto/update-translation-file.dto';
+import { PublicationStatus } from 'src/common/types/publication-status';
+import {
+  compareTranslationState,
+  derivePublicationStatus,
+  emptyLocaleEntriesMap,
+} from 'src/publication/utils/compare-translations';
+import {
+  fetchDraftEntriesByFile,
+  fetchDraftEntriesByLocale,
+  fetchPublishedEntriesByFile,
+  fetchPublishedEntriesByLocale,
+} from 'src/publication/utils/fetch-translation-state';
 
 @Injectable()
 export class TranslationFilesService {
@@ -76,6 +88,67 @@ export class TranslationFilesService {
       },
       orderBy: { namespace: 'asc' },
       omit: { projectId: true },
+    });
+  }
+
+  private async computePublicationStatus(
+    translationFileId: number,
+    publishedAt: Date | null,
+  ): Promise<PublicationStatus> {
+    if (!publishedAt) {
+      return PublicationStatus.DRAFT;
+    }
+
+    const [draftByLocale, publishedByLocale] = await Promise.all([
+      fetchDraftEntriesByLocale(this.prismaService, translationFileId),
+      fetchPublishedEntriesByLocale(this.prismaService, translationFileId),
+    ]);
+
+    return derivePublicationStatus(
+      true,
+      compareTranslationState(draftByLocale, publishedByLocale),
+    );
+  }
+
+  async findOneWithStatus(slug: string, namespace: string) {
+    const translationFile = await this.findOne(slug, namespace);
+
+    const publicationStatus = await this.computePublicationStatus(
+      translationFile.id,
+      translationFile.publishedAt,
+    );
+
+    return { ...translationFile, publicationStatus };
+  }
+
+  async findAllWithStatus(slug: string) {
+    const translationFiles = await this.findAll(slug);
+
+    if (translationFiles.length === 0) {
+      return translationFiles;
+    }
+
+    const fileIds = translationFiles.map((file) => file.id);
+
+    const [draftByFile, publishedByFile] = await Promise.all([
+      fetchDraftEntriesByFile(this.prismaService, fileIds),
+      fetchPublishedEntriesByFile(this.prismaService, fileIds),
+    ]);
+
+    return translationFiles.map((file) => {
+      if (!file.publishedAt) {
+        return { ...file, publicationStatus: PublicationStatus.DRAFT };
+      }
+
+      const changes = compareTranslationState(
+        draftByFile.get(file.id) ?? emptyLocaleEntriesMap(),
+        publishedByFile.get(file.id) ?? emptyLocaleEntriesMap(),
+      );
+
+      return {
+        ...file,
+        publicationStatus: derivePublicationStatus(true, changes),
+      };
     });
   }
 

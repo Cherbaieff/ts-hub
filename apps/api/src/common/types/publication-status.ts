@@ -1,0 +1,5 @@
+export enum PublicationStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  UNPUBLISHED_CHANGES = 'UNPUBLISHED_CHANGES',
+}

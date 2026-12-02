@@ -3,6 +3,7 @@ import { Files, Plus, Upload } from "lucide-react";
 import { BaseEmpty } from "@/components/BaseComponents/BaseEmpty";
 import { BaseSelect } from "@/components/BaseComponents/BaseSelect";
 import { BaseToggleGroup } from "@/components/BaseComponents/BaseToggleGroup";
+import { FileStatusStrip } from "@/components/BaseComponents/FileStatusStrip";
 import { TranslationFileForm } from "@/components/forms/TranslationFileForm";
 import { ImportNewFileForm } from "@/components/forms/ImportNewFileForm";
 import { useProjectOutletContext } from "../../hooks/useProjectOutletContext";
@@ -114,6 +115,15 @@ export function ProjectTranslationsTab() {
     </>
   );
 
+  const fileStatusStrip = (
+    <FileStatusStrip
+      key={selectedFile?.id}
+      slug={project.slug}
+      file={selectedFile}
+      isLoading={isFilesLoading}
+    />
+  );
+
   const viewProps = {
     project,
     isFilesLoading,
@@ -124,6 +134,7 @@ export function ProjectTranslationsTab() {
     fileSelect,
     viewToggle,
     exportButton,
+    fileStatusStrip,
   };
 
   return view === "json" ? (
