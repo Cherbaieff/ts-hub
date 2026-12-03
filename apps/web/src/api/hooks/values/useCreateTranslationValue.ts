@@ -1,4 +1,5 @@
 import {
+  getPublicationControllerGetUnpublishedChangesQueryKey,
   getTranslationFileKeysControllerFindAllQueryKey,
   getTranslationFilesControllerFindAllQueryKey,
   getTranslationKeysControllerFindOneQueryKey,
@@ -9,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 export const useCreateTranslationValue = (
   translationFileId: number,
   slug: string,
+  namespace: string,
 ) => {
   const queryClient = useQueryClient();
 
@@ -26,6 +28,12 @@ export const useCreateTranslationValue = (
         });
         queryClient.invalidateQueries({
           queryKey: getTranslationFilesControllerFindAllQueryKey(slug),
+        });
+        queryClient.invalidateQueries({
+          queryKey: getPublicationControllerGetUnpublishedChangesQueryKey(
+            slug,
+            namespace,
+          ),
         });
       },
     },

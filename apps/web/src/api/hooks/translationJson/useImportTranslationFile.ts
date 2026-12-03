@@ -15,6 +15,16 @@ export const useImportTranslationFile = () => {
             variables.slug,
           ),
         });
+        queryClient.invalidateQueries({
+          predicate: (query) => {
+            const path = query.queryKey[0];
+            return (
+              typeof path === "string" &&
+              path.startsWith("/api/translation-files/") &&
+              path.endsWith("/keys")
+            );
+          },
+        });
       },
     },
   });

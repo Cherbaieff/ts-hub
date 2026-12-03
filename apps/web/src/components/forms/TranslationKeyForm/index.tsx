@@ -150,6 +150,9 @@ export function TranslationKeyForm({
   const relevantFileId = editKey
     ? editKey.translationFileId
     : Number(watchedFileId);
+  const relevantNamespace =
+    files?.find((candidate) => candidate.id === relevantFileId)?.namespace ??
+    "";
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -194,10 +197,12 @@ export function TranslationKeyForm({
   const { mutateAsync: createValue } = useCreateTranslationValue(
     relevantFileId,
     slug,
+    relevantNamespace,
   );
   const { mutateAsync: updateValue } = useUpdateTranslationValue(
     relevantFileId,
     slug,
+    relevantNamespace,
   );
 
   const applyKeyCreationError = useCallback(
