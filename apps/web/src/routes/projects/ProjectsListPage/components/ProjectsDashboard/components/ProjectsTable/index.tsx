@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useProjects, useDeleteProject } from "@/api/hooks/projects";
 import type { ProjectResponseDto } from "@/api/generated/models";
 import { BaseTable } from "@/components/BaseComponents/BaseTable";
-import { BaseAlertDialog } from "@/components/BaseComponents/BaseAlertDialog";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import {
   buildProjectsTableData,
   projectsTableColumns,
 } from "../../helpers/table-config";
+import { DeleteProjectDialog } from "./components/DeleteProjectDialog";
 
 export function ProjectsTable() {
   const { data: projects, isLoading: isProjectsLoading } = useProjects();
@@ -58,18 +58,13 @@ export function ProjectsTable() {
         />
       )}
 
-      <BaseAlertDialog
-        title="Delete project"
-        description="Pressing Delete removes the translation files completely and irreversibly. Confirm deletion?"
-        descriptionVariant="destructive"
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+      <DeleteProjectDialog
+        project={deleteTarget}
         isLoading={isProjectDeleting}
-        open={Boolean(deleteTarget)}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-        onSuccess={handleConfirmDelete}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );
