@@ -381,26 +381,29 @@ export function ImportAddLanguageForm({
                       <span className="text-sm font-medium text-amber-500">
                         Skipped keys (not found in English)
                       </span>
-                      <ul className="flex max-h-32 flex-col gap-1 overflow-y-auto">
+                      <div className="max-h-48 overflow-y-auto rounded-md border border-border bg-background">
                         {previewResult.unknownKeys.map((path, index) => (
-                          <li key={index}>
-                            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                          <div
+                            key={index}
+                            className="flex gap-3 border-b border-border px-3 py-2 last:border-b-0"
+                          >
+                            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                              {index + 1}
+                            </span>
+                            <code className="font-mono text-xs break-all text-foreground">
                               {path.join(" › ")}
                             </code>
-                          </li>
+                          </div>
                         ))}
-                      </ul>
-                      {previewResult.unknownTotal >
-                        previewResult.unknownKeys.length && (
-                        <span className="text-xs text-muted-foreground">
-                          +
-                          {(
-                            previewResult.unknownTotal -
-                            previewResult.unknownKeys.length
-                          ).toLocaleString()}{" "}
-                          more
-                        </span>
-                      )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        Showing {previewResult.unknownKeys.length} of{" "}
+                        {previewResult.unknownTotal.toLocaleString()}
+                        {previewResult.unknownTotal >
+                        previewResult.unknownKeys.length
+                          ? " · long keys wrap to full length · list scrolls"
+                          : ""}
+                      </span>
                     </div>
                   )}
                 </div>
